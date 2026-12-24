@@ -4,9 +4,11 @@ A cozy 3D mining game that runs in the browser. You have a pick and no money. Th
 
 ![The miner on a forest road, with morning light coming through the trees](docs/screenshot.jpg)
 
-You make your own miner first. Then you mine. What you dig up can go to the shop as rocks, or you can work the bellows at the smelter and sell bars. Pump when it hits the gold and three times as much comes out. Later on there is a mule named Turnip. You load her bags, and she runs them to town and comes back.
+You make your own miner first. Then you mine. What you dig up can go to the shop as rocks, or you can work the bellows at the smelter and sell bars. Pump when it hits the gold and three times as much comes out. Marta can build you a bigger crucible. Later on there is a mule named Turnip. You load her bags, and she runs them to town and comes back.
 
-Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in five different waters (one of them is murky), a homestead with chickens, houses to visit, benches to sit on, and a kid named Zoe who collects skulls. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again.
+Everything has one price, and it stays that price. The farther you have to go for it, the more it's worth. There's a list at Wen's stall.
+
+Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, benches to sit on, and a kid named Zoe who collects skulls. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again.
 
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
@@ -17,7 +19,7 @@ There is nothing to install or build.
 - **On your computer:** download the whole folder and open `index.html`. The songs are in `music/`, so keep that next to it.
 - **On the web, with GitHub Pages:** in the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. After a minute or two the game is at `https://YOUR-NAME.github.io/YOUR-REPOSITORY/`.
 
-It needs a browser with WebGL 2, which is any recent one. If it runs slowly, press Esc and set Picture to Medium or Low.
+It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it notices. It gives up a little sharpness first, and then some of the grass. You can also press Esc and set Picture to Medium or Low yourself.
 
 ## Controls
 
@@ -33,6 +35,7 @@ It needs a browser with WebGL 2, which is any recent one. If it runs slowly, pre
 | Hold T | Wave, cheer, dance, bow, salute, sit, wink, or lean on something that isn't there |
 | C | Look through the camera, once you have one. E or click takes the picture, scroll zooms, the arrow keys aim, C puts it away |
 | I, J, L, M | Pack, journal and photo album, fishing log, map |
+| Q, or click the box under the map | Read the whole quest: what to do, where to go, and what they said. The little arrow folds the box away |
 | P | Hide everything on screen |
 | Esc | Menu, settings and saved games |
 
@@ -51,8 +54,10 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `index.html` | The page, the styles and everything on screen that isn't 3D |
 | `js/balance.js` | Prices, ores, upgrades and the numbers behind them |
 | `js/core.js`, `js/world.js`, `js/town.js` | Shape-building tools, the land, the buildings |
+| `js/hollow.js`, `js/garden.js` | The Hollow: the fence, the gate and the watchtower, and what's behind it |
 | `js/climb.js` | What you can stand on, and how high it is |
 | `js/fx.js` | Sky, light, water sparkle, particles, light through the trees |
+| `js/quick.js` | Drawing all of it without wearing out the computer: everything handed over in one batch, nothing drawn that isn't in the picture, and plainer shapes far off on Medium and Low |
 | `js/actors.js`, `js/extras.js` | Villagers, crew, small animals, Zoe |
 | `js/bones.js` | Skulls, one sort for each part of the valley |
 | `js/emote.js` | The emotes and the wheel you pick them from |
@@ -64,6 +69,7 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `js/birds.js` | The birds: what they look like, where they sit, and the pelican |
 | `js/camera.js`, `js/pell.js` | The camera and where its pictures are kept; Pell, her bird feeder and the photo album |
 | `js/story.js` | Quests and most of what people say |
+| `js/quest.js` | The box that says what to do next, and the page behind it |
 | `js/oswin.js` | Oswin, his trombone, and how he holds it |
 | `js/fishing.js`, `js/rooms.js`, `js/places.js` | Fishing, house interiors, the homestead and other places |
 | `js/bog.js` | The murky pond in Pinescar, its frogs, and the ice along the river on Highshelf |

@@ -10,6 +10,8 @@ const atBog=()=>bogD(PL.x,PL.z)<1.7;
 // Where the edge of the water is, going out from the middle in one direction. k: how far past it, in shares of the whole.
 const bank=(a,k=1)=>{ let lo=0,hi=BOG.r*1.7; for(let i=0;i<18;i++){ const m=(lo+hi)/2; if(bogD(BOG.x+Math.cos(a)*m,BOG.z+Math.sin(a)*m)<k)lo=m; else hi=m; } return [BOG.x+Math.cos(a)*lo,BOG.z+Math.sin(a)*lo]; };
 
+// One frog, wherever you want one.
+function frog(f,B=M4(),y0=0){ const at=(...a)=>B.clone().multiply(M4(...a)), gn=p=>C(0x5f7a2c).lerp(C(0x93a848),clamp((p.y-y0)*5)); f.add(ball(.09,2),(p,n)=>n.y<-.15?C(0xe0d8a0):gn(p),at(0,.065,0,-.25,0,0,1,.72,1.25)); f.add(ball(.062,2),gn,at(0,.1,.075,0,0,0,1.15,.8,1)); for(const s of [-1,1]){ f.add(ball(.026,1),gn,at(s*.036,.148,.075)); f.add(ball(.017,1),0xf0c23c,at(s*.044,.152,.088)); f.add(ball(.0095,0),0x14110f,at(s*.049,.153,.1)); f.add(ball(.05,1),gn,at(s*.085,.045,-.05,0,s*.5,0,.6,.6,1.3)); f.add(cyl(.012,.014,.08,5),gn,at(s*.055,.03,.075,.2,0,s*.3)); } }
 function buildBog(){ const b=new Build(),r=RNG(313),at=(g,c,x,z,y=0,rx=0,ry=0,rz=0,s=1,o)=>b.add(g,c,M4(x,landY(x,z)+y,z,rx,ry,rz,s),o), W0=BOG.y;
   // cattails, in clumps, most of them on the side under the hill
   for(let i=0;i<15;i++){ const a=(i<10?-.9+r()*2.1:2+r()*2.6),[cx,cz]=bank(a,.86+r()*.2); for(let j=0,n=4+r()*6|0;j<n;j++){ const x=cx+(r()-.5)*1.7,z=cz+(r()-.5)*1.7,h=1+r()*1,y=Math.max(landY(x,z),W0-.5),lx=(r()-.5)*.2,lz=(r()-.5)*.2; b.add(cyl(.012,.02,h,4),0x6b7f34,M4(x,y+h/2,z,lx,0,lz)); if(r()<.62) b.add(cap(.036,.15,6),0x5f3c20,M4(x-lz*h*.5,y+h*1.02,z+lx*h*.5,lx,0,lz)); for(let q=0;q<2;q++) b.add(cone(.028,h*.9,3),[0x7f8f3a,0x5f7a30][q],M4(x+(r()-.5)*.16,y+h*.42,z+(r()-.5)*.16,(r()-.5)*.6,0,(r()-.5)*.6)); } }
@@ -26,7 +28,7 @@ function buildBog(){ const b=new Build(),r=RNG(313),at=(g,c,x,z,y=0,rx=0,ry=0,rz
   // the sign
   { const [x,z]=bank(3.35,1.36),s=sign('No swimming'),ry=Math.atan2(121-x,-6-z); put(s,x,z,ry); s.rotation.z=.07; scene.add(s); solid(x,z,.18); SPOTS.bogSign={x,z}; }
   // three frogs
-  const fg=()=>{ const f=new Build(),gn=p=>C(0x5f7a2c).lerp(C(0x93a848),clamp(p.y*5)); f.add(ball(.09,2),(p,n)=>n.y<-.15?C(0xe0d8a0):gn(p),M4(0,.065,0,-.25,0,0,1,.72,1.25)); f.add(ball(.062,2),gn,M4(0,.1,.075,0,0,0,1.15,.8,1)); for(const s of [-1,1]){ f.add(ball(.026,1),gn,M4(s*.036,.148,.075)); f.add(ball(.017,1),0xf0c23c,M4(s*.044,.152,.088)); f.add(ball(.0095,0),0x14110f,M4(s*.049,.153,.1)); f.add(ball(.05,1),gn,M4(s*.085,.045,-.05,0,s*.5,0,.6,.6,1.3)); f.add(cyl(.012,.014,.08,5),gn,M4(s*.055,.03,.075,.2,0,s*.3)); } return mesh(f.done()); };
+  const fg=()=>{ const f=new Build(); frog(f); return mesh(f.done()); };
   const seats=pads.filter(p=>p[2]>.33).slice(0,3); for(const [x,z] of seats){ const m=fg(); m.scale.setScalar(1.15); m.position.set(x,W0+.03,z); m.rotation.y=r()*6; scene.add(m); FROGS.push({m,x,z,y:W0+.03,t:0,st:0,ry:m.rotation.y,k:FROGS.length}); }
   buildIce(); }
 

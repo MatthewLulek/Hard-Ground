@@ -61,7 +61,7 @@ function walkPose(P,st,k,dt,tired){ const v=st.speed,w=smooth(2.1,5.6,v),A=clamp
   else if(st.pick){ setR(P.aR,-.35+c2*.02,0,.02,ez); setR(P.fR,-1.95,0,0,ez); P.wrist.rotation.x=-.34; setR(P.aL,-am*cl+.05,0,-.1,ez); setR(P.fL,-bend-eb*Math.max(0,cl),0,0,ez); }
   else { setR(P.aR,am*cl+lerp(.02,.12,w),0,lerp(.07,.13,w),ez); setR(P.aL,-am*cl+lerp(.02,.12,w),0,-lerp(.07,.13,w),ez); setR(P.fR,-bend-eb*Math.max(0,-cl),lerp(0,-.35,w),0,ez); setR(P.fL,-bend-eb*Math.max(0,cl),lerp(0,.35,w),0,ez); } }
 // st: {mode,speed,p,tired,sit,look}
-function pose(P,st,dt){ pose1(P,st,dt); if(P.skirt)dressed(P,dt); }
+function pose(P,st,dt){ if(Q.low&&P!==player&&P.root.parent===scene){ const p=P.root.position; if(!VIEW.matters(p.x,p.y+1,p.z,2.4)){ P.lz=(P.lz||0)+dt; if(P.lz<.12)return; dt=P.lz; } P.lz=0; } /* on Medium and Low, whoever is behind you only bothers eight times a second */ pose1(P,st,dt); if(P.skirt)dressed(P,dt); }
 function pose1(P,st,dt){
   const k=1-Math.exp(-14*dt),T=U.uTime.value+P.ph,m=st.mode; const tired=st.tired||0,br=Math.sin(T*(1.6+tired*4.2)); P.torso.scale.set(1+br*(.008+tired*.02),1+br*(.006+tired*.01),1+br*(.014+tired*.035)); let hy=.93;
   const flat=()=>{ for(const [l,q,t] of [[P.lL,P.kL,P.tL],[P.lR,P.kR,P.tR]]) t.rotation.x+=(clamp(-(l.rotation.x+q.rotation.x),-.7,.7)-t.rotation.x)*Math.min(1,k*1.5); };

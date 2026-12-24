@@ -27,4 +27,4 @@ function drape(P,dt){ const m=P.skirt,{base,r,na,B}=m.userData,A=m.geometry.attr
   if(na){ const v0=R*SK_N; for(let j=0;j<=SK_AP;j++) for(let i=0;i<na;i++){ const s=(j*SK_N+(i-SK_AW+SK_N)%SK_N)*3,p=(v0+j*na+i)*3; w[p]=w[s];w[p+1]=w[s+1];w[p+2]=w[s+2]; } }
   A.needsUpdate=NA.needsUpdate=true; }
 // Nobody can tell from across the field.
-function dressed(P,dt){ P.sd=(P.sd||0)+dt; if(P.root.parent===scene){ const d=P.root.position.distanceTo(camera.position); if(d>70||d>28&&P.sd<.09)return; } drape(P,Math.min(P.sd,.3)); P.sd=0; }
+function dressed(P,dt){ P.sd=(P.sd||0)+dt; if(P.root.parent===scene){ const d=P.root.position.distanceTo(camera.position); if(d>70||d>28&&P.sd<.09)return; const p=P.root.position; if(Q.low&&P.sd<.25&&!VIEW.matters(p.x,p.y+1,p.z,2))return; } drape(P,Math.min(P.sd,.3)); P.sd=0; }

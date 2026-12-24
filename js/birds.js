@@ -35,7 +35,7 @@ const birdName=k=>k==='pelican'?PELI_N:BK[k];
 // Paint with a soft edge: look at a few places around the spot and mix them.
 const _sp=new V3(),SOFT=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]; const soft=(f,r)=>(p,n)=>{ const c=f(p,n).clone(); for(const [x,y,z] of SOFT) c.add(f(_sp.set(p.x+x*r,p.y+y*r,p.z+z*r),n)); return c.multiplyScalar(1/7); };
 // A feather: a thin flat blade lying along -z, painted in bands. pt: how pointed.
-function feath(b,m,len,w,bands,pt=.18){ const N0=_b.set(0,1,0).transformDirection(m).clone(),W=t=>w*.5*Math.min(1,.62+t*1.6)*(t>1-pt?Math.sqrt(Math.max(0,1-Math.pow((t-1+pt)/pt,2))):1); const put=(x,t,c)=>{ _a.set(x,0,-len*t).applyMatrix4(m); b.p.push(_a.x,_a.y,_a.z); b.n.push(N0.x,N0.y,N0.z); b.c.push(c.r,c.g,c.b); };
+function feath(b,m,len,w,bands,pt=.18){ const N0=_b.set(0,1,0).transformDirection(m).clone(),W=t=>w*.5*Math.min(1,.62+t*1.6)*(t>1-pt?Math.sqrt(Math.max(0,1-Math.pow((t-1+pt)/pt,2))):1); const put=(x,t,c)=>{ _a.set(x,0,-len*t).applyMatrix4(m); b.one(_a.x,_a.y,_a.z,N0.x,N0.y,N0.z,c.r,c.g,c.b); };
   for(const [t0,t1,h] of bands){ const c=C(h),e=C(h).multiplyScalar(.86),n=Math.max(1,Math.ceil((t1-t0)*7)); for(let i=0;i<n;i++){ const a=lerp(t0,t1,i/n),d=lerp(t0,t1,(i+1)/n),wa=W(a),wd=W(d); put(-wa,a,e);put(0,a,c);put(0,d,c);put(-wa,a,e);put(0,d,c);put(-wd,d,e); put(0,a,c);put(wa,a,e);put(wd,d,e);put(0,a,c);put(wd,d,e);put(0,d,c); } } }
 const mirror=(m,s)=>s>0?m:new THREE.Matrix4().makeScale(-1,1,1).multiply(m).multiply(new THREE.Matrix4().makeScale(-1,1,1));
 const _bg={}; function birdGeo(k,hen){ const id=k+(hen?'f':''); if(_bg[id])return _bg[id]; const K={...BK[k],...(hen?BK[k].hen:{})},sl=K.slim?.88:1,o={};

@@ -6,7 +6,7 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
 const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const angDiff=(a,b)=>{ let d=(b-a)%TAU; if(d>Math.PI)d-=TAU; if(d<-Math.PI)d+=TAU; return d; };
-const hyp=Math.hypot;
+const hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c); // the built-in one is very careful. We only need to know how far it is to the well
 function RNG(s){ return ()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
@@ -24,17 +24,19 @@ const M4=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().comp
 const _a=new V3(),_b=new V3(),_c=new V3();
 // Merges coloured primitives into one buffer. color: hex, or fn(position,normal)->Color
 class Build{
-  constructor(){ this.p=[]; this.n=[]; this.c=[]; }
+  constructor(){ this.k=0; this.P=this.N=this.C=null; }
+  room(n){ const m=this.k+n,c=this.P?this.P.length/3:0; if(m<=c)return; const q=Math.max(m,Math.ceil(c*1.7),240); for(const a of ['P','N','C']){ const A=new Float32Array(q*3); if(this[a])A.set(this[a].subarray(0,this.k*3)); this[a]=A; } }
+  one(x,y,z,nx,ny,nz,r,g,b){ this.room(1); const i=this.k++*3; this.P[i]=x;this.P[i+1]=y;this.P[i+2]=z; this.N[i]=nx;this.N[i+1]=ny;this.N[i+2]=nz; this.C[i]=r;this.C[i+1]=g;this.C[i+2]=b; }
   add(g,color,m,{flat=false,ao=0,jit=0}={}){
-    g=g.index?g.toNonIndexed():g.clone(); if(m)g.applyMatrix4(m); if(flat)g.computeVertexNormals();
-    const P=g.attributes.position,N=g.attributes.normal; let lo=1e9,hi=-1e9; for(let i=0;i<P.count;i++){const y=P.getY(i);lo=Math.min(lo,y);hi=Math.max(hi,y);}
-    const base=typeof color==='function'?null:C(color); let j=1;
-    for(let i=0;i<P.count;i++){ _a.fromBufferAttribute(P,i); _b.fromBufferAttribute(N,i); if(i%3===0&&jit)j=1+(Math.random()-.5)*jit;
-      const c=base?base:color(_a,_b); const k=(1-ao*(1-(_a.y-lo)/(hi-lo+1e-5)))*j;
-      this.p.push(_a.x,_a.y,_a.z); this.n.push(_b.x,_b.y,_b.z); this.c.push(c.r*k,c.g*k,c.b*k); }
-    return this; }
-  done(){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3)); g.computeBoundingSphere(); return g; }
+    const ix=g.index,Pa=g.attributes.position,Na=g.attributes.normal,p=Pa.array,q=Na?Na.array:null,n=ix?ix.count:Pa.count,I=ix?ix.array:null; this.room(n); const {P,N,C:K}=this,o=this.k*3,e=m?m.elements:null; let f=null; if(m&&!flat)f=_nm.getNormalMatrix(m).elements;
+    let lo=1e9,hi=-1e9; for(let i=0;i<n;i++){ const a=(I?I[i]:i)*3,d=o+i*3,x=p[a],y=p[a+1],z=p[a+2]; if(e){ const w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]); P[d]=(e[0]*x+e[4]*y+e[8]*z+e[12])*w; P[d+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*w; P[d+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*w; } else { P[d]=x;P[d+1]=y;P[d+2]=z; } const h=P[d+1]; if(h<lo)lo=h; if(h>hi)hi=h;
+      if(!flat){ const u=q[a],v=q[a+1],t=q[a+2]; if(f){ const X=f[0]*u+f[3]*v+f[6]*t,Y=f[1]*u+f[4]*v+f[7]*t,Z=f[2]*u+f[5]*v+f[8]*t,l=Math.sqrt(X*X+Y*Y+Z*Z)||1; N[d]=X/l;N[d+1]=Y/l;N[d+2]=Z/l; } else { N[d]=u;N[d+1]=v;N[d+2]=t; } } }
+    if(flat)for(let i=0;i+2<n;i+=3){ const d=o+i*3,ax=P[d],ay=P[d+1],az=P[d+2],bx=P[d+3]-ax,by=P[d+4]-ay,bz=P[d+5]-az,cx=P[d+6]-ax,cy=P[d+7]-ay,cz=P[d+8]-az; let X=by*cz-bz*cy,Y=bz*cx-bx*cz,Z=bx*cy-by*cx; const l=Math.sqrt(X*X+Y*Y+Z*Z)||1; X/=l;Y/=l;Z/=l; for(let k=0;k<9;k+=3){ N[d+k]=X;N[d+k+1]=Y;N[d+k+2]=Z; } }
+    const base=typeof color==='function'?null:C(color),s=hi-lo+1e-5; let j=1; for(let i=0;i<n;i++){ const d=o+i*3; if(i%3===0&&jit)j=1+(Math.random()-.5)*jit; let c=base; if(!c){ _a.set(P[d],P[d+1],P[d+2]); _b.set(N[d],N[d+1],N[d+2]); c=color(_a,_b); } const k=(1-ao*(1-(P[d+1]-lo)/s))*j; K[d]=c.r*k;K[d+1]=c.g*k;K[d+2]=c.b*k; }
+    this.k+=n; return this; }
+  done(){ const n=this.k*3,g=new THREE.BufferGeometry(),A=a=>new THREE.BufferAttribute(a?a.slice(0,n):new Float32Array(0),3); g.setAttribute('position',A(this.P)); g.setAttribute('normal',A(this.N)); g.setAttribute('color',A(this.C)); g.computeBoundingSphere(); return g; }
 }
+const _nm=new THREE.Matrix3();
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d), ball=(r,d=2)=>new THREE.IcosahedronGeometry(r,d), cyl=(a,b,h,s=8,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o), cone=(r,h,s=8)=>new THREE.ConeGeometry(r,h,s), cap=(r,l,s=8)=>new THREE.CapsuleGeometry(r,l,4,s);
 // Box with softened corners, for hand-made looking things.
 function rbox(w,h,d,r=.2){ const g=new THREE.BoxGeometry(w,h,d,3,3,3),P=g.attributes.position; for(let i=0;i<P.count;i++){ _a.fromBufferAttribute(P,i); const q=_b.set(_a.x/w*2,_a.y/h*2,_a.z/d*2); const l=q.length(); const s=lerp(1,1.25/Math.max(l,1e-3),r); if(l>1) P.setXYZ(i,_a.x*s,_a.y*s,_a.z*s); } g.computeVertexNormals(); return g; }
@@ -47,11 +49,27 @@ function lump(r,seed=1,amp=.35,det=1,sq=1){ const g=ball(r,det),P=g.attributes.p
 // ---- materials -----------------------------------------------------------
 // One lit material for the whole world, so light, haze and drifting cloud
 // shadow agree everywhere.
-const U={ uTime:{value:0}, uSun:{value:new V3(0,1,0)}, uFogSun:{value:new THREE.Color()}, uCloud:{value:.5}, uMist:{value:0}, uPlayer:{value:new V3()}, uCam:{value:new V3()}, uNight:{value:0}, uWet:{value:0}, uH:{value:null}, uMask:{value:null}, uWind:{value:1}, uDeep:{value:0}, uGust:{value:new THREE.Vector4(1,0,0,-999)}, uMurk:{value:0}, uStorm:{value:0}, uClear:{value:0}, uSee:{value:0}, uFlash:{value:0}, uOver:{value:0}, uAurG:{value:0}, uAurP:{value:0}, uAN:{value:14}, uNz:{value:null}, uAT:{value:null}, uFlashD:{value:new V3(0,.3,1)} };
+const U={ uTime:{value:0}, uSun:{value:new V3(0,1,0)}, uFogSun:{value:new THREE.Color()}, uCloud:{value:.5}, uMist:{value:0}, uPlayer:{value:new V3()}, uCam:{value:new V3()}, uNight:{value:0}, uWet:{value:0}, uH:{value:null}, uMask:{value:null}, uWind:{value:1}, uDeep:{value:0}, uGust:{value:new THREE.Vector4(1,0,0,-999)}, uMurk:{value:0}, uStorm:{value:0}, uClear:{value:0}, uSee:{value:0}, uFlash:{value:0}, uOver:{value:0}, uAurG:{value:0}, uAurP:{value:0}, uAN:{value:14}, uNz:{value:null}, uAT:{value:null}, uLow:{value:0}, uVn:{value:null}, uGn:{value:null}, uShd:{value:null}, uFlashD:{value:new V3(0,.3,1)} };
 const GLSL_NOISE=`
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+uniform highp sampler2D uVn;
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 q=texelFetch(uVn,ivec2(i)&1023,0);return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y);}
+float vnx(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+float fbx(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vnx(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+// The four corners of every square of that noise, looked up instead of worked out. It's the same noise. It was being worked out about forty times for every dot on the screen. The table has an edge, five hundred squares out. Anything fine enough to walk off it gets vnx or fbx, which do it the long way.
+const vnHash=(()=>{ const F=Math.fround,A=F(123.34),B=F(345.45),G=F(34.345),fr=v=>F(v-Math.floor(v)); return (x,y)=>{ let a=fr(F(x*A)),b=fr(F(y*B)); const d=F(F(a*F(a+G))+F(b*F(b+G))); a=F(a+d); b=F(b+d); return fr(F(a*b)); }; })();
+const VNT=new Float32Array(1<<20); // one corner each, for anybody who wants to know what the ground looks like without asking the graphics card
+// Every graphics card rounds a little differently, and out at the edges that adds up to a different meadow. So the card gets asked once, at the start, and everybody goes by what it said.
+function vnAsk(){ const n=1024,h=n/2,B=new Uint8Array(n*n*4); let a=0,b=0; try{ const t=new THREE.WebGLRenderTarget(n,n,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:GLSL_NOISE+'void main(){vec2 i=floor(gl_FragCoord.xy);i-=step(512.,i)*1024.;float v=floor(h21(i)*65535.+.5),a=floor(v/256.);gl_FragColor=vec4(a/255.,(v-a*256.)/255.,0.,1.);}'}));
+    q.frustumCulled=false; renderer.setRenderTarget(t); renderer.render(q,new THREE.OrthographicCamera(-1,1,1,-1,0,1)); renderer.readRenderTargetPixels(t,0,0,n,n,B); renderer.setRenderTarget(null); t.dispose(); q.geometry.dispose(); q.material.dispose(); }catch(e){}
+  for(let k=0;k<n*n;k++){ const v=VNT[k]=(B[k*4]*256+B[k*4+1])/65535; a+=v; b+=v*v; } a/=n*n; b/=n*n;
+  if(!(Math.abs(a-.5)<.02&&Math.abs(b-1/3)<.02)) for(let y=0;y<n;y++)for(let x=0;x<n;x++) VNT[y*n+x]=vnHash(x>=h?x-n:x,y>=h?y-n:y); } // some browsers won't say, on principle. Then it gets worked out by hand
+function vnFill(){ const n=1024,m=n-1,hf=THREE.DataUtils.toHalfFloat,B=new Uint16Array(n*n),d=new Uint16Array(n*n*4); for(let k=0;k<n*n;k++)B[k]=hf(VNT[k]); for(let y=0,k=0;y<n;y++){ const a=y*n,b=(y+1&m)*n; for(let x=0;x<n;x++,k+=4){ const x1=x+1&m; d[k]=B[a+x]; d[k+1]=B[a+x1]; d[k+2]=B[b+x]; d[k+3]=B[b+x1]; } } return d; }
+function makeVnTex(){ vnAsk(); const t=new THREE.DataTexture(vnFill(),1024,1024,THREE.RGBAFormat,THREE.HalfFloatType); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.onUpdate=()=>{ t.image.data=null; }; t.needsUpdate=true; return t; }
+function vnBack(){ const t=U.uVn.value; t.image.data=vnFill(); t.needsUpdate=true; }
+function vnAt(x,y){ const i=Math.floor(x),j=Math.floor(y); let f=x-i,g=y-j; f*=f*(3-2*f); g*=g*(3-2*g); const a=i&1023,b=i+1&1023,c=(j&1023)*1024,d=(j+1&1023)*1024; return (VNT[c+a]*(1-f)+VNT[c+b]*f)*(1-g)+(VNT[d+a]*(1-f)+VNT[d+b]*f)*g; }
+function fbAt(x,y){ let s=0,a=.5; for(let i=0;i<4;i++){ s+=a*vnAt(x,y); x=x*2.03+17.1; y=y*2.03+17.1; a*=.5; } return s; }
 // A gust is a front that crosses the valley: which way (xy), how hard (z), how far it has come (w). Behind the front things lean, then come back.
 const GLSL_GUST=`uniform vec4 uGust;
 float gustAt(vec2 w){ float s=uGust.w-dot(w,uGust.xy)+5.*sin(dot(w,vec2(-uGust.y,uGust.x))*.09); return s<0.?0.:uGust.z*smoothstep(0.,13.,s)*exp(-max(s-13.,0.)*.02)*(.78+.22*sin(w.x*.23+w.y*.19+uTime*1.1)); }`;
@@ -82,21 +100,26 @@ const GLSL_FOG=`
    float s=pow(max(dot(vd,uSun),0.),6.); vec3 fc=mix(fogColor,uFogSun,s*.7);
    gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,clamp(f,0.,1.)); }
 #endif`;
-let _mk=0;
+// Soft shadow edges. Same sixteen samples as before, but the graphics card takes them four at a time now, which it had been able to do all along.
+{ const K=THREE.ShaderChunk,k='shadowmap_pars_fragment',a=K[k].indexOf('vec2 texelSize',K[k].indexOf('defined( SHADOWMAP_TYPE_PCF_SOFT )')),b=K[k].indexOf('( 1.0 / 9.0 );',a)+14; K[k]=(K[k].slice(0,a)+`vec2 sp=shadowCoord.xy*shadowMapSize+.5,sn=floor(sp),sf=sp-sn,w0=2.-sf,w1=1.+sf,ta=(sn-1.5+1./w0)/shadowMapSize,tb=(sn+.5+sf/w1)/shadowMapSize;
+    if(uLow>1.5) shadow=texture(uShd,shadowCoord.xyz); else shadow=(texture(uShd,vec3(ta,shadowCoord.z))*w0.x*w0.y+texture(uShd,vec3(tb.x,ta.y,shadowCoord.z))*w1.x*w0.y+texture(uShd,vec3(ta.x,tb.y,shadowCoord.z))*w0.x*w1.y+texture(uShd,vec3(tb,shadowCoord.z))*w1.x*w1.y)/9.;`+K[k].slice(b)).replace('uniform sampler2D directionalShadowMap','uniform highp sampler2DShadow uShd;\nuniform float uLow;\nuniform sampler2D directionalShadowMap'); }
+THREE.Material.prototype.onBeforeCompile=s=>{ s.uniforms.uShd=U.uShd; s.uniforms.uLow=U.uLow; };
+const _mk=new Map(); // everything that comes out the same gets worked out once
 function mat(o={},x={}){
-  const {base,...rest}=o; const K=base||THREE.MeshLambertMaterial; const m=new K({vertexColors:true,...rest}); const key='k'+(++_mk);
+  const {base,...rest}=o; const K=base||THREE.MeshLambertMaterial; const m=new K({vertexColors:true,...rest}); const hk=[x.vh,x.vn,x.v,x.fh,x.f,x.e,x.l,x.up?1:0].join('\u0001'); if(!_mk.has(hk))_mk.set(hk,'k'+_mk.size); const key=_mk.get(hk); m.hooks=x;
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,U,x.uni||{});
     s.vertexShader=s.vertexShader
-      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uWind;uniform vec3 uPlayer,uCam;\n${GLSL_GUST}\n${x.vh||''}`)
+      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uWind;uniform vec3 uPlayer,uCam;\n#ifdef USE_BATCHING\nattribute vec4 aCol;\n#endif\n${GLSL_GUST}\n${x.vh||''}`)
+      .replace('#include <color_vertex>','#if defined(USE_BATCHING)&&defined(USE_COLOR)\nvColor=aCol.rgb*aCol.rgb*(1.+aCol.a*15.);\n#else\n#include <color_vertex>\n#endif')
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n${x.vn||''}`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>\n${x.v||''}`)
-      .replace('#include <fog_vertex>',`#include <fog_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;`);
+      .replace('#include <fog_vertex>',`#include <fog_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_BATCHING\nwp4=batchingMatrix*wp4;\n#endif\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;`);
     s.fragmentShader=s.fragmentShader
-      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uCloud,uMist,uNight,uWet,uDeep,uMurk,uAurG;uniform vec3 uSun,uFogSun;\n${GLSL_NOISE}\n${x.fh||''}`)
+      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uCloud,uMist,uNight,uWet,uDeep,uMurk,uAurG;uniform vec3 uSun,uFogSun;\n${GLSL_NOISE}\n${GLSL_HOL}\n${x.fh||''}`)
       .replace('#include <color_fragment>',`#include <color_fragment>\n${x.f||''}`)
       .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>\n${x.up?'normal=normalize(vNormal);':''}`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${x.e||''}`)
-      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\n{float cs=vn(vWP.xz*.012+uTime*vec2(.02,.012));cs=smoothstep(.42,.66,cs)*uCloud;reflectedLight.directDiffuse*=1.-cs*.55;}\nif(uAurG>.004){ float aw=vn(vWP.xz*.021+uTime*vec2(.055,-.035)),av=vn(vWP.xz*.033-uTime*vec2(.03,.05)+7.); vec3 up=inverseTransformDirection(normal,viewMatrix); reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.08,.86,.6),vec3(.56,.26,1.),smoothstep(.4,.68,av))*uAurG*(.32+1.15*aw*aw)*(.45+.55*max(up.y,0.)); }\n${x.l||''}`)
+      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nif(uCloud>.004){float cs=vn(vWP.xz*.012+uTime*vec2(.02,.012));cs=smoothstep(.42,.66,cs)*uCloud;reflectedLight.directDiffuse*=1.-cs*.55;}\nif(uAurG>.004){ float aw=vn(vWP.xz*.021+uTime*vec2(.055,-.035)),av=vn(vWP.xz*.033-uTime*vec2(.03,.05)+7.); vec3 up=inverseTransformDirection(normal,viewMatrix); reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.08,.86,.6),vec3(.56,.26,1.),smoothstep(.4,.68,av))*uAurG*(.32+1.15*aw*aw)*(.45+.55*max(up.y,0.)); }\nif(uHol.x>.5&&vWP.x<-96.){ float hm=holM(vWP); if(hm>.002){ reflectedLight.directDiffuse*=1.-hm*mix(.9,.42,uDeep); reflectedLight.indirectDiffuse*=1.-hm*mix(.74,.12,uDeep); vec3 hl=texture2D(uHL,(vWP.xz+vec2(226.,54.))/132.).rgb; reflectedLight.indirectDiffuse+=diffuseColor.rgb*hl*hm*holW(vWP.xz)*(.3+.7*smoothstep(5.,-9.,vWP.y))*1.15; } }\n${x.l||''}`)
       .replace('#include <fog_fragment>',GLSL_FOG); };
   m.customProgramCacheKey=()=>key; return m; }
 const WORLD=()=>mat();               // plain vertex-coloured
