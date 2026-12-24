@@ -1,0 +1,61 @@
+HARD GROUND: WHO PLAYED THE MUSIC
+
+The songs were written for this game. They are put together from recordings
+of real instruments, one note at a time. These people went to the trouble of
+recording the notes and then let everybody have them.
+
+If you pass the songs on, please pass this file on, too. Two of these
+collections ask for that. They are marked with a star.
+
+
+Versilian Studios: Sam Gossner and Simon Dalzell
+   VSCO 2 Community Edition         https://github.com/sgossner/VSCO-2-CE
+   Versilian Community Sample Library    https://github.com/sgossner/VCSL
+   CC0. Most of what you hear, in every song.
+
+* Sonatina Symphonic Orchestra, by Mattias Westlund
+   https://github.com/peastman/sso
+   Creative Commons Sampling Plus 1.0
+   https://creativecommons.org/licenses/sampling+/1.0/
+   In aurora, aurora_village, storm, storm_light, stars and stars_box: the
+   solo violin, the choir, the celesta, and some of the strings, winds and
+   brass. The notes were cut up, tuned and mixed into the songs.
+
+* G-Town Church Sampling Project, by Tobias Marberger
+   https://github.com/sfzinstruments/GTownChurchSamplingProject
+   (turned into SFZ by S. Christian Collins)
+   Creative Commons Sampling Plus 1.0
+   https://creativecommons.org/licenses/sampling+/1.0/
+   The boots in aurora_village. Somebody stamped on the floor of a church in
+   Grebbestad, Sweden, and he had a microphone.
+
+Karoryfer x bigcat cello, played by Kamila Borowiak
+   https://github.com/sfzinstruments/karoryfer-bigcat.cello
+   CC0. The solo cello in the songs for the sky.
+
+Double bass, played by D. Smolken
+   https://github.com/sfzinstruments/dsmolken.double-bass
+   CC0. The plucked bass in storm and storm_light.
+
+The man who can sing: Karoryfer Samples
+   https://github.com/sfzinstruments/legato_vocal_tutorial
+   CC0. He is in aurora_village and stars_box.
+
+The stars in stars_box are real. A satellite called Hipparcos measured where
+they are and how bright they are, and Olaf Frohn's d3-celestial wrote it down
+in a way that a music box can read.
+https://github.com/ofrohn/d3-celestial
+
+
+WHICH SONG IS WHICH
+
+   title            Hard Ground
+   day              Day                           day_light is a lighter take
+   night            Night                         night_light is a lighter take
+   hollow           Lights at the Bottom          hollow_light is a lighter take
+   work1 to work6   The Work Song. Oswin, trombone
+   aurora           Nobody did it
+   aurora_village   Everybody out of bed
+   storm            It isn't personal             storm_light is a lighter take
+   stars            Somebody left them on
+   stars_box        My grandfather knew their names
