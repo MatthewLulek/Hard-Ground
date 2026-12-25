@@ -1,20 +1,26 @@
 'use strict';
-// The music. Four songs, a lighter take of three of them, and Oswin, all recorded, all in music/.
+// The music. Four songs, a lighter take of three of them, and Oswin. Five more for when the sky does something.
+// All of it is recorded, and all of it is in music/. Who played what is in music/credits.txt.
 // This decides which one you hear, and when to leave you alone with the birds.
 // If the recordings aren't there, audio.js still knows the old songs by heart and plays those.
 
 const SONGS=(()=>{
   const LOCAL=location.protocol==='file:', now=()=>performance.now()/1000, between=(a,b)=>a+Math.random()*(b-a);
   // What plays where. They take turns: the whole band, a rest, then the same song without the tune, a rest, the band again.
-  const BOOK={ title:['title'], encore:['title'], day:['day','day_light'], night:['night','night_light'], hollow:['hollow','hollow_light'] };
-  const REST={ title:[5,6], encore:[60,90], day:[45,90], night:[45,90], hollow:[30,60] };
+  const BOOK={ title:['title'], encore:['title'], day:['day','day_light'], night:['night','night_light'], hollow:['hollow','hollow_light'],
+    aurora:['aurora','aurora_village'], stars:['stars','stars_box'], storm:['storm','storm_light'] };
+  const REST={ title:[5,6], encore:[60,90], day:[45,90], night:[45,90], hollow:[30,60], aurora:[45,90], stars:[45,90], storm:[10,20] };
+  // The northern lights have two songs, and so do the stars. Those keep taking turns from one night to the next, so somebody has to remember whose turn it is (sung).
+  const sky=p=>p==='day'||p==='night'||rare(p), rare=p=>p==='storm'||pair(p), pair=p=>p==='aurora'||p==='stars'; let sung={};
   // How loud, with the slider all the way up. The title has the room to itself, so it gets to be louder.
-  const LOUD={ title:.73, song:.35, light:.255, band:.73 }, loud=n=>n==='title'?LOUD.title:n.startsWith('work')?LOUD.band:n.endsWith('light')?LOUD.light:LOUD.song;
-  const HITS=[.36,2.08,3.78,5.47,7.17,8.87,10.54]; // somebody hitting a rock, at the start of the title song
+  // The storm song has to be heard over a storm.
+  const LOUD={ title:.73, song:.35, light:.255, band:.73, storm:1.32 }, loud=n=>(n==='title'?LOUD.title:n.startsWith('work')?LOUD.band:n.endsWith('light')?LOUD.light:LOUD.song)*(n.startsWith('storm')?LOUD.storm:1);
+  // Moments that happen to other things, too: somebody hitting a rock at the start of the title song, and the loudest part of the storm.
+  const HITS={ title:[.36,2.08,3.78,5.47,7.17,8.87,10.54], storm:[111.46] };
 
   let m=.6, place='', cur=null, quiet=0, turn=0, last=now(), hour0=0, hourT=0, skip=0, stuck=false, woken=false, hush=false, back=0, hit=0;
   const T={}, held={};                             // every recording so far, and where each place's song was when you walked off
-  const API={ onWake:null, onHit:null };
+  const API={ onWake:null, onHit:null, onFlash:null };
 
   // ---- one <audio> to a song, so a song you walk away from can pick up where it was
   const FIXED=(()=>{ try{ const a=new Audio(); a.volume=.5; return a.volume!==.5; }catch(e){ return false; } })(); // phones that won't let a page turn itself down
@@ -26,29 +32,38 @@ const SONGS=(()=>{
   function rest(t){ if(!t.a.paused){ t.a.pause(); t.ours=true; } }
 
   // ---- which song, and when
+  // A song about the sky wants some sky left, or it won't start. These are the seconds it asks for.
+  const NEED={ day:60, night:60, aurora:150, stars:110 };
+  // The storm song has a storm in it, and that one ends CLEAR seconds after it starts. So the last time through waits for its moment, and it clears up for both of them.
+  // Before that there's room for the whole song, and then for the quiet one, if the storm is long enough. LONG is how long they take, and some air.
+  const CLEAR=136.4, LONG={ storm:236, storm_light:166 };
+  function choose(L0){ if(place==='storm'){ const o=stormLeft()+2; if(o<=CLEAR)return o>CLEAR-15?'storm':''; const n=L0[turn%2]; return o>CLEAR+LONG[n]?n:o>CLEAR+LONG.storm_light?'storm_light':''; }
+    if(sky(place)&&skyLeft(place,NEED[place])<NEED[place])return ''; return L0[(pair(place)?sung[place]|0:turn)%L0.length]; }
   function start(){ const L0=BOOK[place]; if(!L0)return; const h=held[place]; held[place]=null;
     if(h&&now()-h.at<150&&!T[h.n].bad&&!T[h.n].a.ended){ cur=T[h.n]; cur.rise=1/3; turn=h.turn; play(cur); return; } // you weren't gone long
-    let t=load(L0[turn%L0.length]); if(t.bad)t=load(L0[0]); if(t.bad){ quiet=5; return; }
+    const n=choose(L0); if(!n){ quiet=.25; return; }
+    let t=load(n); if(t.bad)t=load(L0[0]); if(t.bad){ quiet=5; return; } if(pair(place))sung[place]=(sung[place]|0)+1;
     cur=t; t.p=place; t.v=1; t.rise=1; hit=0; try{ if(t.a.currentTime>0)t.a.currentTime=0; }catch(e){} play(t); }
-  function drop(s){ if(!cur)return; cur.fall=1/s; held[cur.p]={n:cur.n,at:now(),turn}; cur=null; }
-  const sky=p=>p==='day'||p==='night';
+  function drop(s){ if(!cur)return; cur.fall=1/s; if(cur.p!=='storm')held[cur.p]={n:cur.n,at:now(),turn}; cur=null; } // a storm doesn't wait for you, so its song can't either
   function move(p){ const was=place; place=p; if(p==='title'||p==='none')stop(.6);
     if(was==='encore'&&cur)return;                                                    // it's the last song. Let them finish it
     if(cur&&BOOK[p]&&BOOK[p].includes(cur.n))return;
-    const slow=sky(was)&&sky(p)&&!skip; if(cur&&slow&&cur.a.duration-cur.a.currentTime<45){ turn=0; return; } // nearly done anyway
-    const s=slow?9:p==='title'?1.6:was==='title'?3:2.6, had=!!cur; drop(s); turn=0; quiet=(had?s:0)+(slow?between(5,9):p==='title'?.7:was==='title'?2:1.4);
-    if(sky(was)&&sky(p))held.day=held.night=null; } // a new day gets a new start
+    // Nearly done anyway? The ones about the sky get to finish, even if the sky is done. It would be rude, after all that. A storm doesn't let anybody finish.
+    const slow=sky(was)&&sky(p)&&!skip, storm=p==='storm'; if(cur&&slow&&cur.a.duration-cur.a.currentTime<(rare(cur.p)?100:storm?6:45)){ turn=0; return; }
+    const s=slow?storm?6:9:p==='title'?1.6:was==='title'?3:2.6, had=!!cur; drop(s); turn=0; quiet=(had?s:0)+(slow?storm?between(3,5):between(5,9):p==='title'?.7:was==='title'?2:1.4);
+    if(sky(was)&&sky(p))for(const k in held)if(sky(k))held[k]=null; // a new day gets a new start
+    if(rare(p))load(BOOK[p][pair(p)?(sung[p]|0)%2:0]); } // somebody should go and wake up the band
 
-  // Every frame. p: where you are. h: what time it is, so it can tell when you've slept through some.
-  function tick(p,h){ const t=now(),dt=Math.min(1,t-last); last=t; if(dt<=0)return;
+  // Every frame. p: where you are, or what the sky is doing. h: what time it is, so it can tell when you've slept through some. n: whose turn it is, out of your save.
+  function tick(p,h,n){ sung=n||sung; const t=now(),dt=Math.min(1,t-last); last=t; if(dt<=0)return;
     skip=Math.max(0,skip-dt); const ago=t-hourT,d=Math.abs(h-hour0); if(ago>.25||p!==place){ if(Math.min(d,24-d)>.02+ago*.1)skip=.8; hour0=h; hourT=t; }
     if(p!==place)move(p); stepBand(dt); if(back>0)back-=dt; hush=B.on||back>0||m<=.01;
-    if(cur&&cur.a.ended){ const was=cur.p,late=sky(was)&&was!==place; cur=null; turn=was===place?turn+1:0; quiet=late?between(6,12):between(...REST[place]||[30,60]); }
+    if(cur&&cur.a.ended){ const was=cur.p,late=sky(was)&&was!==place; cur=null; turn=was===place?turn+1:0; quiet=late?was==='storm'?between(14,22):between(6,12):between(...REST[place]||[30,60]); }
     // Something else stopped it: a headset, a phone call. Let it go, and come back with another one later.
     if(cur){ cur.gone=cur.a.paused&&!cur.ours&&!stuck&&!hush?(cur.gone||0)+dt:0; if(cur.gone>60){ cur.gone=0; cur=null; quiet=between(20,40); } }
     if(!cur&&!hush&&BOOK[place]&&!(skip>0&&place!=='title')){ quiet-=dt; if(quiet<=0)start(); }
     for(const n in T){ const q=T[n]; if(q===B.el)continue; const up=q===cur&&!hush; if(up){ if(q.ours&&!stuck&&!document.hidden)play(q); q.v=Math.min(1,q.v+dt*q.rise); } else if(q.v>0)q.v=Math.max(0,q.v-dt*(q===cur?2.2:q.fall)); if(!q.a.paused){ put(q); if(q.v<=0&&!up)rest(q); } }
-    if(cur&&cur.n==='title'&&API.onHit&&!cur.a.paused){ const s=cur.a.currentTime; while(hit<HITS.length&&s>=HITS[hit]-.03){ if(s<HITS[hit]+.25)API.onHit(hit); hit++; } } }
+    if(cur&&HITS[cur.n]&&!cur.a.paused){ const s=cur.a.currentTime,q=HITS[cur.n],f=cur.n==='title'?API.onHit:API.onFlash; while(hit<q.length&&s>=q[hit]-.03){ if(f&&s<q[hit]+.25)f(hit); hit++; } } }
 
   // ---- Oswin ---------------------------------------------------------------
   // The Work song in six pieces, one each time you call for it. There's no pick in the recording. That's you.
@@ -82,4 +97,6 @@ const SONGS=(()=>{
     awake:()=>woken||cur&&!stuck&&!cur.a.paused,
     vol(v){ v=clamp(+v||0); if(v===m)return; const was=m; m=v; if(!cur&&(was<=.01||v>.01))quiet=Math.min(quiet,.3); if(B.g)B.g.gain.value=loud('work')*m; if(B.el)put(B.el); },
     lost:p=>!!(BOOK[p]&&T[BOOK[p][0]]&&T[BOOK[p][0]].bad),
+    // Whose key everything else should be in. The storm song ends up in the same one as the day song.
+    key:()=>!cur||hush?place:cur.n==='storm'&&cur.a.currentTime>CLEAR?'day':cur.p,
     what:()=>({ place,song:cur&&cur.n,v:cur&&cur.v,quiet,turn,stuck,woken,hush,back,skip,held:Object.keys(held).filter(k=>held[k]),band:B.on?B.n:0 }), tracks:T }); })();

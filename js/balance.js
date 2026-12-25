@@ -85,7 +85,7 @@ function freshState(){
     energy:100, pledge:true,
     proj:{}, give:{}, keep:[], journal:[], quest:0, qAcc:false, qp:0,
     gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:1, cam:0, ph:[], bd:{}, bq:0, yt:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), jobs:null, jd:0, day:1, hour:7.5, met:{},
-    st:{ swings:0, trues:0, veins:0, rests:0, best:0, played:0, songs:0, mined:{} },
+    st:{ swings:0, trues:0, veins:0, rests:0, best:0, played:0, songs:0, sky:{}, mined:{} },
     set:{ music:.6, sfx:.8, amb:.5, rays:.6, quality:'auto', shake:true, sens:1 }, at:0 };
 }
 const has = (S,id)=>!!S.proj[id];
@@ -100,7 +100,7 @@ const STREAK=100, streakMul = n=>1+.1*(Math.min(n,10)-1)+.01*Math.max(0,n-10); /
 const swingTime = S=>1.15;
 const bandWidth = S=>.2; // the gold part is the same size for everybody, always
 // Energy. A swing takes some, harder rock takes more, and a true strike takes half. At nothing you stop, and go and sit down.
-const SWING_E   = [2,2,3,3,4,6,8,10], swingCost=o=>SWING_E[o.i];
+const SWING_E   = [2,3,4,4,6,9,13,18], swingCost=o=>SWING_E[o.i];
 const energyMax = S=>Math.round((100+20*S.up.pail)*(has(S,'bakery')?1.5:1)*(S.home&&S.home.garden?1.1:1));
 const packCap   = S=>PACKS[S.up.pack];
 const walkSpeed = S=>7.4*(1+.08*S.up.boots);

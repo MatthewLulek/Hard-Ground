@@ -12,6 +12,8 @@ Mining is how you get ahead. The rest is there because a person can't dig all da
 
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
+Now and then the sky does something. There are thunderstorms, thick fogs, falling stars, northern lights, and nights when somebody left all of the stars on. Each of those comes about one day in twenty, and all of them but the fog have songs of their own. There's nothing you can do to hurry one up.
+
 ## Play it
 
 There is nothing to install or build.
@@ -19,7 +21,7 @@ There is nothing to install or build.
 - **On your computer:** download the whole folder and open `index.html`. The songs are in `music/`, so keep that next to it.
 - **On the web, with GitHub Pages:** in the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. After a minute or two the game is at `https://YOUR-NAME.github.io/YOUR-REPOSITORY/`.
 
-It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it notices. It gives up a little sharpness first, and then some of the grass. You can also press Esc and set Picture to Medium or Low yourself.
+It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it notices. It gives up a little sharpness first, and then some of the grass. You can also press Esc and set Picture to Medium, Low or Ultra low yourself.
 
 ## Controls
 
@@ -57,7 +59,7 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `js/hollow.js`, `js/garden.js` | The Hollow: the fence, the gate and the watchtower, and what's behind it |
 | `js/climb.js` | What you can stand on, and how high it is |
 | `js/fx.js` | Sky, light, water sparkle, particles, light through the trees |
-| `js/quick.js` | Drawing all of it without wearing out the computer: everything handed over in one batch, nothing drawn that isn't in the picture, and plainer shapes far off on Medium and Low |
+| `js/quick.js` | Drawing all of it without wearing out the computer: everything handed over in one batch, nothing drawn that isn't in the picture, and plainer shapes far off on the lower settings |
 | `js/actors.js`, `js/extras.js` | Villagers, crew, small animals, Zoe |
 | `js/bones.js` | Skulls, one sort for each part of the valley |
 | `js/emote.js` | The emotes and the wheel you pick them from |
@@ -86,5 +88,7 @@ A few lines look for `window.claude`. They let saves and pictures follow your ac
 
 - [three.js](https://threejs.org) r160, MIT License. A copy is in `lib/`.
 - The font is Alegreya, SIL Open Font License. Copies are in `fonts/`.
-- The instruments in the songs are from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios, recorded by Sam Gossner and Simon Dalzell and given away under CC0.
+- Most of the instruments in the songs are from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios, recorded by Sam Gossner and Simon Dalzell and given away under CC0.
+- The songs for the northern lights, the storm and the stars also use the [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund and the [G-Town Church Sampling Project](https://github.com/sfzinstruments/GTownChurchSamplingProject) by Tobias Marberger. Both are under [Creative Commons Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/), which asks for this line, so please leave it in.
+- Everybody else who lent a note, and what they played, is in `music/credits.txt`.
 - Made with Claude.

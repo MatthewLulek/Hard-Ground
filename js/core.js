@@ -49,7 +49,7 @@ function lump(r,seed=1,amp=.35,det=1,sq=1){ const g=ball(r,det),P=g.attributes.p
 // ---- materials -----------------------------------------------------------
 // One lit material for the whole world, so light, haze and drifting cloud
 // shadow agree everywhere.
-const U={ uTime:{value:0}, uSun:{value:new V3(0,1,0)}, uFogSun:{value:new THREE.Color()}, uCloud:{value:.5}, uMist:{value:0}, uPlayer:{value:new V3()}, uCam:{value:new V3()}, uNight:{value:0}, uWet:{value:0}, uH:{value:null}, uMask:{value:null}, uWind:{value:1}, uDeep:{value:0}, uGust:{value:new THREE.Vector4(1,0,0,-999)}, uMurk:{value:0}, uStorm:{value:0}, uClear:{value:0}, uSee:{value:0}, uFlash:{value:0}, uOver:{value:0}, uAurG:{value:0}, uAurP:{value:0}, uAN:{value:14}, uNz:{value:null}, uAT:{value:null}, uLow:{value:0}, uVn:{value:null}, uGn:{value:null}, uShd:{value:null}, uFlashD:{value:new V3(0,.3,1)} };
+const U={ uTime:{value:0}, uSun:{value:new V3(0,1,0)}, uFogSun:{value:new THREE.Color()}, uCloud:{value:.5}, uMist:{value:0}, uPlayer:{value:new V3()}, uCam:{value:new V3()}, uNight:{value:0}, uWet:{value:0}, uH:{value:null}, uMask:{value:null}, uWind:{value:1}, uDeep:{value:0}, uGust:{value:new THREE.Vector4(1,0,0,-999)}, uMurk:{value:0}, uStorm:{value:0}, uClear:{value:0}, uSee:{value:0}, uCut:{value:new THREE.Vector4(0,0,0,6)}, uCutK:{value:0}, uFlash:{value:0}, uOver:{value:0}, uAurG:{value:0}, uAurP:{value:0}, uAN:{value:14}, uNz:{value:null}, uAT:{value:null}, uLow:{value:0}, uPx:{value:1e6}, uVn:{value:null}, uGn:{value:null}, uShd:{value:null}, uFlashD:{value:new V3(0,.3,1)} };
 const GLSL_NOISE=`
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 uniform highp sampler2D uVn;
@@ -104,23 +104,31 @@ const GLSL_FOG=`
 { const K=THREE.ShaderChunk,k='shadowmap_pars_fragment',a=K[k].indexOf('vec2 texelSize',K[k].indexOf('defined( SHADOWMAP_TYPE_PCF_SOFT )')),b=K[k].indexOf('( 1.0 / 9.0 );',a)+14; K[k]=(K[k].slice(0,a)+`vec2 sp=shadowCoord.xy*shadowMapSize+.5,sn=floor(sp),sf=sp-sn,w0=2.-sf,w1=1.+sf,ta=(sn-1.5+1./w0)/shadowMapSize,tb=(sn+.5+sf/w1)/shadowMapSize;
     if(uLow>1.5) shadow=texture(uShd,shadowCoord.xyz); else shadow=(texture(uShd,vec3(ta,shadowCoord.z))*w0.x*w0.y+texture(uShd,vec3(tb.x,ta.y,shadowCoord.z))*w1.x*w0.y+texture(uShd,vec3(ta.x,tb.y,shadowCoord.z))*w0.x*w1.y+texture(uShd,vec3(tb,shadowCoord.z))*w1.x*w1.y)/9.;`+K[k].slice(b)).replace('uniform sampler2D directionalShadowMap','uniform highp sampler2DShadow uShd;\nuniform float uLow;\nuniform sampler2D directionalShadowMap'); }
 THREE.Material.prototype.onBeforeCompile=s=>{ s.uniforms.uShd=U.uShd; s.uniforms.uLow=U.uLow; };
+// When something turns see-through, some of its dots go missing, at random. On the lower settings there aren't enough dots for that, and you can see every hole. So there they go missing by threes, in order, and leave a mark (gone) next to the color. Then the finish averages every three by three, which comes out smooth.
+const GLSL_HOLES='float gone=0.; float holes(){ if(uPx<1e5){ gone=1.; vec2 q=mod(floor(gl_FragCoord.xy),3.); return (3.*mod(q.x+q.y,3.)+mod(q.x+2.*q.y,3.)+.5)/9.; } return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }';
+// Thin things, far away. A thread that's narrower than a dot is there in one picture and gone in the next, so it breaks up into dashes, and the dashes crawl. So it doesn't get to be narrower than a dot. It gets dimmer instead, by the same amount.
+// r: how thick it is really. d: how many dots it has to have. lit: 0 if it doesn't glow, 1 if it glows by itself, 2 if you can see through it, 3 for a plain colored light, 4 for a wire: nothing to dim, so it goes a little see-through instead. High has enough dots to go around, and never comes in here.
+const THIN=([r,d,lit])=>({ vh:`uniform float uPx;varying float vThin;\n#if defined(USE_BATCHING)\n#define THINM (modelMatrix*batchingMatrix)\n#elif defined(USE_INSTANCING)\n#define THINM (modelMatrix*instanceMatrix)\n#else\n#define THINM modelMatrix\n#endif\n`,
+  v:`vThin=1.; if(uPx<1e5){ mat4 tM=THINM; float tS=length(tM[0].xyz),tR=${r.toFixed(4)}*tS,tK=max(0.,${(d/2).toFixed(3)}*distance((tM*vec4(transformed,1.)).xyz,cameraPosition)/uPx-tR); transformed+=normalize(normal)*tK/tS; vThin=mix(1.,tR/(tR+tK),.85); }`, fh:'varying float vThin;', f:lit===2?'diffuseColor.a*=vThin;':lit===3?'diffuseColor.rgb*=vThin;':lit===4?'if(vThin<.97&&holes()>vThin) discard;':'', e:lit===1?'totalEmissiveRadiance*=vThin;':'' });
 const _mk=new Map(); // everything that comes out the same gets worked out once
 function mat(o={},x={}){
-  const {base,...rest}=o; const K=base||THREE.MeshLambertMaterial; const m=new K({vertexColors:true,...rest}); const hk=[x.vh,x.vn,x.v,x.fh,x.f,x.e,x.l,x.up?1:0].join('\u0001'); if(!_mk.has(hk))_mk.set(hk,'k'+_mk.size); const key=_mk.get(hk); m.hooks=x;
+  if(x.thin){ const t=THIN(x.thin); x={...x,thin:null,pack:!/modelMatrix|gl_InstanceID|instanceMatrix/.test((x.v||'')+(x.vh||'')),vh:(x.vh||'')+t.vh,v:(x.v||'')+t.v,fh:(x.fh||'')+t.fh,f:(x.f||'')+t.f,e:(x.e||'')+t.e}; }
+  const {base,...rest}=o; const K=base||THREE.MeshLambertMaterial; const m=new K({vertexColors:true,...rest}); const hk=[x.vh,x.vn,x.v,x.fh,x.f,x.e,x.l,x.up?1:0,x.sv,x.n].filter((v,i)=>i<8||v).join('\u0001'); if(!_mk.has(hk))_mk.set(hk,'k'+_mk.size); const key=_mk.get(hk); m.hooks=x;
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,U,x.uni||{});
     s.vertexShader=s.vertexShader
       .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uWind;uniform vec3 uPlayer,uCam;\n#ifdef USE_BATCHING\nattribute vec4 aCol;\n#endif\n${GLSL_GUST}\n${x.vh||''}`)
       .replace('#include <color_vertex>','#if defined(USE_BATCHING)&&defined(USE_COLOR)\nvColor=aCol.rgb*aCol.rgb*(1.+aCol.a*15.);\n#else\n#include <color_vertex>\n#endif')
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n${x.vn||''}`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>\n${x.v||''}`)
+      .replace('#include <shadowmap_vertex>',x.sv?x.sv+'\n#include <shadowmap_vertex>':'#include <shadowmap_vertex>')
       .replace('#include <fog_vertex>',`#include <fog_vertex>\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_BATCHING\nwp4=batchingMatrix*wp4;\n#endif\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;`);
     s.fragmentShader=s.fragmentShader
-      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uCloud,uMist,uNight,uWet,uDeep,uMurk,uAurG;uniform vec3 uSun,uFogSun;\n${GLSL_NOISE}\n${GLSL_HOL}\n${x.fh||''}`)
+      .replace('#include <common>',`#include <common>\nvarying vec3 vWP;uniform float uTime,uCloud,uMist,uNight,uWet,uDeep,uMurk,uAurG,uPx;uniform vec3 uSun,uFogSun;\n${GLSL_NOISE}\n${GLSL_HOL}\n${GLSL_HOLES}\n${x.fh||''}`)
       .replace('#include <color_fragment>',`#include <color_fragment>\n${x.f||''}`)
-      .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>\n${x.up?'normal=normalize(vNormal);':''}`)
+      .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>\n${x.up?'normal=normalize(vNormal);':''}${x.n||''}`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n${x.e||''}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nif(uCloud>.004){float cs=vn(vWP.xz*.012+uTime*vec2(.02,.012));cs=smoothstep(.42,.66,cs)*uCloud;reflectedLight.directDiffuse*=1.-cs*.55;}\nif(uAurG>.004){ float aw=vn(vWP.xz*.021+uTime*vec2(.055,-.035)),av=vn(vWP.xz*.033-uTime*vec2(.03,.05)+7.); vec3 up=inverseTransformDirection(normal,viewMatrix); reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.08,.86,.6),vec3(.56,.26,1.),smoothstep(.4,.68,av))*uAurG*(.32+1.15*aw*aw)*(.45+.55*max(up.y,0.)); }\nif(uHol.x>.5&&vWP.x<-96.){ float hm=holM(vWP); if(hm>.002){ reflectedLight.directDiffuse*=1.-hm*mix(.9,.42,uDeep); reflectedLight.indirectDiffuse*=1.-hm*mix(.74,.12,uDeep); vec3 hl=texture2D(uHL,(vWP.xz+vec2(226.,54.))/132.).rgb; reflectedLight.indirectDiffuse+=diffuseColor.rgb*hl*hm*holW(vWP.xz)*(.3+.7*smoothstep(5.,-9.,vWP.y))*1.15; } }\n${x.l||''}`)
-      .replace('#include <fog_fragment>',GLSL_FOG); };
+      .replace('#include <fog_fragment>',GLSL_FOG+'\nif(gone>.5) gl_FragColor.a*=.96;'); };
   m.customProgramCacheKey=()=>key; return m; }
 const WORLD=()=>mat();               // plain vertex-coloured
 let MAT_PLAIN, MAT_FLAT, MAT_GLOW;   // filled in by world.js
