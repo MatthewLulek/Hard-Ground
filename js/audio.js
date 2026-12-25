@@ -67,7 +67,7 @@ const SND=(()=>{ let A=null,master,sfx,mus,rev,wind,river,rainG,cr,noiseB,brownB
     chit(d){ const v=.035*(1-d/16); for(let i=0;i<5;i++) hiss({t:i*.055+rnd(.012),d:.018,v,f:3400+Math.random()*900,q:5}); },
     shroom(s){ if(!A)return; const L=[0,3,7,10,12,14,15,19,22],n=L[clamp(Math.round((2-s)*4.6),0,8)]; glass(n,A.currentTime,3,.1,rnd(-.4,.4)); glass(n+12,A.currentTime+.03,1.8,.03,0); },
     door(){ tone(138,{d:.09,v:.12,to:80}); hiss({t:.03,d:.16,v:.035,f:520,to:900,q:3}); tone(96,{t:.2,d:.12,v:.12,to:60}); },
-    plop(){ tone(330,{d:.13,v:.13,to:130}); hiss({d:.16,v:.1,f:900,to:420,q:.6}); }, reel(){ for(let i=0;i<7;i++) hiss({t:i*.045,d:.014,v:.06,f:3000,q:6}); },
+    plop(){ tone(330,{d:.13,v:.13,to:130}); hiss({d:.16,v:.1,f:900,to:420,q:.6}); }, plunge(){ tone(430,{d:.1,v:.1,to:200}); tone(215,{t:.05,d:.32,v:.22,to:58}); hiss({d:.3,v:.13,f:760,to:220,q:.5}); }, reel(){ for(let i=0;i<7;i++) hiss({t:i*.045,d:.014,v:.06,f:3000,q:6}); },
     thud(){ tone(70,{d:.4,v:.5,to:30}); hiss({d:.3,v:.25,f:260,to:90,q:.5}); },
     crumble(){ hiss({d:.5,v:.4,f:700,to:140,q:.5}); for(let i=0;i<6;i++) hiss({t:.03+Math.random()*.4,d:.06,v:.2,f:500+Math.random()*900}); tone(74,{d:.35,v:.4,to:36}); },
     ore(p,n){ tone(near(semi(1318,p+[0,2,4,7,9,12][n%6])),{d:.22,v:.05,type:'triangle',wet:.2}); }, coin(){ const u={night:-1,hollow:1,storm:-1,stars:-1}[key]||0; tone(semi(1480,u),{d:.08,v:.06,type:'square'}); tone(semi(1976,u),{t:.06,d:.26,v:.055,type:'square',wet:.15}); },

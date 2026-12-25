@@ -4,11 +4,11 @@ A cozy 3D mining game that runs in the browser. You have a pick and no money. Th
 
 ![The miner on a forest road, with morning light coming through the trees](docs/screenshot.jpg)
 
-You make your own miner first. Then you mine. What you dig up can go to the shop as rocks, or you can work the bellows at the smelter and sell bars. Pump when it hits the gold and three times as much comes out. Marta can build you a bigger crucible. Later on there is a mule named Turnip. You load her bags, and she runs them to town and comes back.
+You make your own miner first. Then you mine. What you dig up can go to the shop as rocks, or you can work the bellows at the smelter and sell bars, or you can leave it in a pile there and come back when you feel like it. Pump when it hits the gold and three times as much comes out. Marta can build you a bigger crucible. Later on there is a mule named Turnip. You load her bags, and she runs them to town and comes back.
 
 Everything has one price, and it stays that price. The farther you have to go for it, the more it's worth. There's a list at Wen's stall.
 
-Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, benches to sit on, and a kid named Zoe who collects skulls. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again.
+Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
 
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
@@ -30,6 +30,7 @@ It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it 
 | W A S D | Walk |
 | Drag, scroll | Look around, zoom |
 | E, Space or click | Mine, talk, sit down. Press again when the mark is in the gold for a true strike |
+| E, by the water | Throw a line in, once you have a rod. Leave it alone until the bobber goes under, and then press E or click. You get about a second |
 | 1 to 5 | Abilities |
 | F | Work nearby veins by yourself |
 | Space, away from a rock | Jump. Rocks, crates, fences and anything else that low will hold you |

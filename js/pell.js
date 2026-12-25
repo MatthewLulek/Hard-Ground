@@ -6,9 +6,13 @@ const PELL_SAY={
  first:["I'm Pell. I'm Ilse's gran. People tell me I've lived a full life. I'd say about two thirds.",
   "Everybody around here loves mining. They'll talk about one rock all the way through supper. I've got nothing against rocks. But I like to stop for a minute and look at something that's alive. It's free, and nobody has to hit it.",
   "Here. This is a camera. My husband took four hundred pictures with it, and every one is of that same hill. He said it kept changing.",
-  "You have it. My hands shake now, and all my birds come out looking like soup.",
-  "I'll tell you what I'd like. There's six kinds of bird I want to see up close again. A robin, a cardinal, a blue jay, a mourning dove, that big white pelican, and the yellow grosbeak. One picture of each. I wrote them down in the front of the album.",
+  "You have it. My hands shake now, and all my birds come out looking like soup."],
+ // she reads the first three out loud, whatever they are
+ three:L=>[`Let me see. ${L.length>2?L.map((n,i)=>`${i===2?'And that\'s':'That\'s'} ${n}.`).join(' '):'Huh. Well, look at that.'} They're all right side up, too. My husband's first three weren't.`,
+  "Here's fifteen coin. The paper used to pay five a picture. There isn't a paper anymore, but it's the principle."],
+ birds:["Now I'll tell you what I'd really like. There's six kinds of bird I want to see up close again. A robin, a cardinal, a blue jay, a mourning dove, that big white pelican, and the yellow grosbeak. One picture of each. I wrote them down in the front of the album.",
   "There's no hurry. You go on and hit your rocks. The birds will be around. That's what I like about them."],
+ wait:["Go on. Point it at something and press the button. That's all there is to it.","That's one. Don't tell me what it is. Get three.","That's two. Make the last one good. Or don't. That's how you find out."],
  done:["Let me see. Oh, look at him. And that one, that's the one that comes and yells at me.",
   "I made a list like this when I was nine. I got five of them. I never did see the grosbeak. I'd about decided somebody made him up.",
   "I'm going to sit here and look at these until it gets dark, and then I'm going to go get a lamp.",
@@ -29,12 +33,12 @@ function buildPell(){ const [x,z]=PELL.at,[fx,fz]=PELL.feed,ry=Math.atan2(fx-x,f
   { const b=new Build(),st=p=>C([0x7f3f4f,0xe3cfa2,0x4f7f7a,0xe3cfa2][Math.floor((p.x+2)*9)%4]).multiplyScalar(.92+.1*Math.sin(p.z*60+p.y*60)); b.add(blob(v=>{ v.x*=.27; v.y*=.085*(1-.2*v.z); v.z*=.3; },5),st,M4(0,.045,.2)); b.add(blob(v=>{ v.x*=.265*(1+.06*Math.sin(v.y*7)); v.y*=.24; v.z*=.075; },5),st,M4(0,-.12,.47,.1,0,0)); f.lap=mesh(b.done()); f.P.hips.add(f.lap); } PELL.f=f; }
 function stepPell(){ const f=PELL.f; if(f)f.lap.visible=f.fixed==='sit'; }
 
-function talkPell(f){ if(!S.cam){ UI.say('pell',PELL_SAY.first,()=>{ S.cam=1; S.bq=1; if(nextQ()&&nextQ().who==='pell')S.qAcc=true; dirty=1; marks(); UI.banner('A camera',document.body.classList.contains('touch')?'Tap the camera button to look through it. Tap again to take the picture.':'Press C to look through it. Press E or click to take the picture.'); SND.level(); save(true); }); return; }
+// First she gives you the camera, and all she wants is three pictures of anything. The birds come after that.
+const threeQ=()=>QUESTS[qAt('Three pictures')], called=n=>{ for(const K of [...Object.values(BK),PELI_N]) n=n.replace(K.n,K.a).replace(' and '+K.n.toLowerCase().replace('american','American'),' and '+K.a); return n.replace(/^(A|An|The|Some|That|Somebody)(?= |$)/,m=>m.toLowerCase()).replace('and Somebody','and somebody'); }, lastThree=()=>S.ph.slice(-3).map(p=>called(p.n));
+function talkPell(f){ if(!S.cam){ UI.say('pell',[...PELL_SAY.first,...threeQ().say],()=>{ S.cam=1; S.p3=0; dirty=1; checkQ(); marks(); UI.banner('A camera',document.body.classList.contains('touch')?'Tap the camera button to look through it. Tap again to take the picture.':'Press C to look through it. Press E or click to take the picture.'); SND.level(); save(true); }); return; }
+  if(!S.bq&&S.p3>2){ const had=PELL_BIRDS.filter(k=>S.bd[k]).map(k=>birdName(k).a||'a '+birdName(k).n.toLowerCase()); UI.say('pell',[...PELL_SAY.three(lastThree()),PELL_SAY.birds[0],...(had.length?[`And you've already got ${had.length>1?had.slice(0,-1).join(', ')+' and '+had[had.length-1]:had[0]} in there. You weren't even trying.`]:[]),PELL_SAY.birds[1]],()=>{ S.bq=had.length>5?2:1; doneQ('Three pictures'); save(true); }); return; }
   if(S.bq===2){ UI.say('pell',PELL_SAY.done,()=>{ S.bq=3; S.cam=2; const w=2500; earn(w); dirty=1; marks(); UI.banner('A longer lens','The camera zooms in much farther now.'); UI.toast(`Pell gives you ${fmt(w)} coin, too. It was in the seed.`,'both'); SND.grand(); save(true); }); return; }
-  let t; if(S.keep.includes(1)&&!f.told){ f.told=1; t="You found my button! Well, look at that. I gave the coat away in the year of the floods."; } else { const L0=S.bq===1?[...PELL_BIRDS.filter(k=>!S.bd[k]).map(k=>PELL_SAY.hint[k]),pick(PELL_SAY.idle)]:S.bq===3?[...PELL_SAY.idle,...PELL_SAY.after]:PELL_SAY.idle; for(let i=0;i<6&&(!t||t===f.lastSaid);i++)t=pick(L0); if(rareNow()&&Math.random()<.4)t=pick(RARE_TALK[rareNow()]); } f.lastSaid=t; UI.bubble(f,'Pell',t,2.4+t.length*.055); SND.ui(); }
-// What it says under the other thing you're supposed to be doing.
-function birdTask(){ if(S.bq===2)return '<div class="t2"><h3>Pell\u2019s birds</h3>All six. Go and show her.</div>'; if(S.bq!==1)return ''; const L0=PELL_BIRDS.filter(k=>!S.bd[k]); return `<div class="t2"><h3>Pell\u2019s birds <b>${6-L0.length} / 6</b></h3>Still to photograph: ${L0.map(k=>birdName(k).n.toLowerCase().replace('american','American')).join(', ')}.</div>`; }
-
+  let t; if(S.keep.includes(1)&&!f.told){ f.told=1; t="You found my button! Well, look at that. I gave the coat away in the year of the floods."; } else if(!S.bq)t=PELL_SAY.wait[S.p3|0]; else { const L0=S.bq===1?[...PELL_BIRDS.filter(k=>!S.bd[k]).map(k=>PELL_SAY.hint[k]),pick(PELL_SAY.idle)]:S.bq===3?[...PELL_SAY.idle,...PELL_SAY.after]:PELL_SAY.idle; for(let i=0;i<6&&(!t||t===f.lastSaid);i++)t=pick(L0); if(rareNow()&&Math.random()<.4)t=pick(RARE_TALK[rareNow()]); } f.lastSaid=t; UI.bubble(f,'Pell',t,2.4+t.length*.055); SND.ui(); }
 // ---- the album -----------------------------------------------------------
 let jtab='book',pview='',ptoss='';
 const jtabs=()=>`<div class="seg tabs"><button data-act="jt:book" class="${jtab==='book'?'on':''}">Journal</button><button data-act="jt:album" class="${jtab==='album'?'on':''}">Photo album${S.ph.length?`<small>${S.ph.length}</small>`:''}</button></div>`;
