@@ -72,7 +72,7 @@ const PROJ = [
 const OLD_MONEY=[[1,1],[48,40],[320,300],[3800,1000],[22000,2500],[70000,6000],[4e5,14000],[1.8e6,28000],[7e6,50000],[5.5e7,100000],[4e8,200000],[4e10,400000]];
 const newMoney=c=>{ if(!(c>=1))return 0; const T=OLD_MONEY; let i=0; while(i<T.length-2&&c>T[i+1][0])i++; const [a,x]=T[i],[b,y]=T[i+1],t=Math.min(1,Math.log(c/a)/Math.log(b/a)); return Math.round(x*Math.pow(y/x,t)); };
 const coinOf=d=>d.ec>=2?d.coin:newMoney(d.coin);
-function recount(S){ if(S.ec>=2)return; S.ec=2; const u=S.up,old=20*Math.pow(1.5,u.pack|0),was=S.coin; S.coin=newMoney(S.coin); S.earned=newMoney(S.earned); S.st.best=0; S.jobs=null; if(was>=100)S.recount=[Math.floor(was),S.coin];
+function recount(S){ if(S.ec>=2)return; S.ec=2; const u=S.up,old=20*Math.pow(1.5,u.pack|0),was=S.coin; S.coin=newMoney(S.coin); S.earned=newMoney(S.earned); S.st.best=0; if(was>=100)S.recount=[Math.floor(was),S.coin];
   const to={edge:l=>l<8?l:7+Math.round((l-7)*.55),pack:l=>l<7?l:6+Math.round((l-6)*.3),pail:l=>Math.ceil(l*.66),lamp:l=>Math.ceil(l*.66),sack:l=>Math.ceil(l*.6),bait:l=>Math.ceil(l*.8),train:l=>Math.ceil(l/3)}; for(const k in to)u[k]=Math.min(UPG[k].max,to[k](u[k]|0)); u.melt=0;
   const k=Math.min(1,PACKS[u.pack]/old); if(k<1) for(const o of [S.pack,S.bars,S.heap,S.trip&&S.trip.o,S.trip&&S.trip.b]) for(const q in o||{}) o[q]=Math.max(1,Math.floor(o[q]*k)); }
 
@@ -84,7 +84,7 @@ function freshState(){
     up:Object.fromEntries(Object.keys(UPG).map(k=>[k,0])),
     energy:100, pledge:true,
     proj:{}, give:{}, keep:[], journal:[], quest:0, qAcc:false, qp:0,
-    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:2, qx:[], cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), jobs:null, jd:0, day:1, hour:7.5, met:{},
+    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:2, qx:[], cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), oj:{}, oz:-1, day:1, hour:7.5, met:{},
     st:{ swings:0, trues:0, veins:0, rests:0, best:0, played:0, songs:0, sky:{}, mined:{} },
     set:{ music:.6, sfx:.8, amb:.5, rays:.6, quality:'auto', shake:true, sens:1 }, at:0 };
 }

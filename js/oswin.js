@@ -44,8 +44,9 @@ function hornPose(P,st,dt){ const k=1-Math.exp(-14*dt),kf=1-Math.exp(-26*dt),h=s
 const LATE={1:21.5,2:22.3,3:21.85,4:22.6,5:21.3}; // when he comes in after everybody has stopped
 // Returns what he's doing, if it's this.
 function stepOswin(f,dt){ const own=hasHorn(); if(own&&!f.horn)giveHorn(f); const h=f.horn; if(!h)return null; const B=SONGS.piece(),p=B?SONGS.pos():-1; let play=null;
-  if(f.toot!==undefined){ f.toot+=dt; if(f.toot>1)f.toot=undefined; }
+  if(f.toot!==undefined){ f.toot+=dt; if(f.toot>1)f.toot=undefined; } if(f.tune!==undefined){ f.tune+=dt; if(f.tune>4)f.tune=undefined; }
   if(own&&B&&f.P.root.visible){ play={mode:'horn',p,n:B,h,late:LATE[B]}; const d=hyp(PL.x-f.x,PL.z-f.z); f.go=null; f.t=Math.max(f.t,1.2); if(d<45)f.ry+=angDiff(f.ry,Math.atan2(PL.x-f.x,PL.z-f.z))*Math.min(1,dt*4);
     const b=Math.floor((p-.55)/SONGS.BEAT); if(b!==h.beat){ h.beat=b; if(b>=0&&b<=20&&d<28&&(b%2===0||B>2)){ const a=f.ry,s=f.P.o.size||1,L0=.226*s,F=.62*s; UI.float(f.x+Math.sin(a)*F+Math.cos(a)*L0,f.P.root.position.y+2.02*s,f.z+Math.cos(a)*F-Math.sin(a)*L0,b%4?'\u266a':'\u266b','coin'); } } }
+  else if(own&&f.tune!==undefined&&f.P.root.visible){ play={mode:'horn',p:.55+f.tune,n:0,h}; f.go=null; }
   else if(own&&f.toot!==undefined&&f.P.root.visible){ play={mode:'horn',p:f.toot<.62?.02+Math.max(0,f.toot)*.7:.5,n:0,h}; f.go=null; }
   h.A.visible=own&&!!play; h.K.visible=h.rope.visible=own&&!play; if(own&&play)h.rope.visible=true; return play; }

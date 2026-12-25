@@ -30,11 +30,11 @@ const qProj={'The bridge':'bridge','The smelter':'smelter','Tobb\'s steps':'stai
 
 // The other things people asked you for. There's no hurry about any of it. This is what the little box says about them, under the thing you're supposed to be doing.
 const mainQ=t=>{ const q=nextQ(); return !!q&&S.qAcc&&q.t===t; };
-function sideTasks(){ let h=''; const add=(t,n,x)=>{ h+=`<div class="t2"><h3>${t}${n?` <b>${n}</b>`:''}</h3>${n?`<span class="more">${x}</span>`:x}</div>`; };
+function sideTasks(){ let h=''; const add=(t,n,x)=>{ h+=`<div class="t2"><h3>${t}${n?` <b>${n}</b>`:''}</h3>${n?`<span class="more">${x}</span>`:`<span class="bit">${x}</span>`}</div>`; };
   for(const [t,on] of [['Three pictures',S.cam&&!S.bq],['Three fish',S.fq===1]]) if(on&&!mainQ(t)){ const q=QUESTS[qAt(t)],[a,b]=q.goal(S); add(t,a>=b?'':`${a} / ${b}`,(a>=b?q.back:q.task)+'.'); }
   if(S.bq===2)add('Pell\u2019s birds','','All six. Go and show her.'); else if(S.bq===1){ const L0=PELL_BIRDS.filter(k=>!S.bd[k]); add('Pell\u2019s birds',`${6-L0.length} / 6`,`Still to photograph: ${L0.map(k=>birdName(k).n.toLowerCase().replace('american','American')).join(', ')}.`); }
   if(S.fq===2){ const L0=twelveLeft(),n=L0.length,r=L0.filter(f=>f.tier).length; add('Abner\u2019s twelve',n?`${12-n} / 12`:'',n?`Still in the lake: ${[n-r&&`${n-r} common`,r&&`${r} rare`].filter(Boolean).join(', ')}.`:'You had all twelve. Go and tell Abner they\u2019re real.'); }
-  return h; }
+  jobTasks(add); return h; }
 
 function questPage(){ const q=nextQ(),on=q&&S.qAcc; let t,sub,h='';
   if(spent()) h+=`<div class="tip">You're out of energy. Sit by a fire${S.home.shed?', or sleep at your place':''}, and then worry about this.</div>`;
@@ -50,17 +50,21 @@ function questPage(){ const q=nextQ(),on=q&&S.qAcc; let t,sub,h='';
   for(const [t,on2] of [['Three pictures',S.cam&&!S.bq],['Three fish',S.fq===1]]) if(on2&&!mainQ(t)){ const o=QUESTS[qAt(t)],[a,b]=o.goal(S); h+=`<h4>${t}<small class="cnt">${a} of ${b}</small></h4><p class="lead do">${a>=b?o.back:o.task}.</p>${a>=b?'':`<p class="lead">${qHow(t)}</p>`}<p class="lead">You get ${qCoin(o)}.</p>`; }
   if(S.bq===1||S.bq===2){ const got=PELL_BIRDS.filter(k=>S.bd[k]); h+=`<h4>Pell\u2019s birds<small class="cnt">${got.length} of 6</small></h4><p class="lead">${S.bq===2?'That\'s all six. Pell will want to see them. She\'s on her bench, by the feeder.':'Pell would like one picture of each of these. There\'s no hurry. She said so.'}</p>${S.bq===1?`<ul class="list">${PELL_BIRDS.map(k=>`<li><b class="${S.bd[k]?'done':''}">${birdName(k).n}</b><small>${S.bd[k]?'Got it':PELL_HINT[k]}</small></li>`).join('')}</ul>`:''}<details class="old"><summary>What Pell said</summary>${qSaid('pell',PELL_SAY.birds)}</details>`; }
   if(S.fq===2){ const L0=TWELVE(),n=12-twelveLeft().length; h+=`<h4>Abner\u2019s twelve<small class="cnt">${n} of 12</small></h4><p class="lead">${n===12?'You had all twelve. He\u2019s by the dock, and he\u2019ll be glad to hear they\u2019re real.':'Abner says there are six common fish and six rare ones in the lake. He would like somebody to catch one of each, so he can stop wondering. The extremely rare ones don\u2019t count, and neither does the river. There\u2019s no hurry. It\u2019s a lake.'}</p>${n<12?`<ul class="list lake">${L0.map(f=>`<li><b class="${S.log[f.id]?'done':''}" style="color:${TIERC[f.tier]}">${f.n}</b><small>${S.log[f.id]?'Got it':ABN_SAY[f.id]}</small></li>`).join('')}</ul><p class="lead"><b style="color:${TIERC[0]}">White</b> is common. <b style="color:${TIERC[1]}">Blue</b> is rare.</p>`:''}<details class="old"><summary>What Abner said</summary>${qSaid('abner',ABNER.twelve)}</details>`; }
+  h+=jobPage();
   const old=QUESTS.slice(0,S.quest).filter(o=>o.say.length&&!S.qx.includes(o.t)).reverse(); if(old.length) h+=`<h4>${S.gen?'Things people asked whoever had the pick before you':'Things people asked you before'}</h4>${old.map(o=>`<details class="old"><summary>${o.t}<small>${NAMES[o.who]}</small></summary>${qSaid(o.who,o.say)}</details>`).join('')}`;
   return [t,sub,h,on||q?q.who:null]; }
 
 // ---- the little box ------------------------------------------------------
 const TRACK=(()=>{ const KEY='hardground.fold'; let shut=false,seen='',last=''; try{ shut=localStorage.getItem(KEY)==='1'; }catch(e){}
-  const now=()=>[S.quest,S.qAcc,S.bq,S.fq,WANTS.pell(),WANTS.abner()].join();
-  function show(){ const e=$('task'),b=$('tfold'); e.classList.toggle('shut',shut); b.setAttribute('aria-expanded',!shut); b.setAttribute('aria-label',b.title=shut?'Bring the quest back':'Put the quest away'); $('tq').tabIndex=shut?-1:0; }
+  const now=()=>[S.quest,S.qAcc,S.bq,S.fq,WANTS.pell(),WANTS.abner(),Object.keys(S.oj).map(k=>k+S.oj[k].s)].join();
+  function show(){ const e=$('task'),b=$('tfold'); e.classList.toggle('shut',shut); b.setAttribute('aria-expanded',!shut); b.setAttribute('aria-label',b.title=shut?'Bring the quest back':'Put the quest away'); $('tq').tabIndex=shut?-1:0; under(); }
   function fold(v){ shut=v; seen=now(); $('task').classList.remove('news'); show(); try{ localStorage.setItem(KEY,shut?'1':'0'); }catch(e){} }
   function init(){ $('tfold').onclick=()=>{ fold(!shut); $('tfold').blur(); SND.ui(); }; $('tq').onclick=()=>{ $('tq').blur(); UI.hot('quest'); }; seen=now(); show(); addEventListener('resize',fit); }
-  // On a small screen, late in the game, everybody wants something and the list gets longer than the window. Then it only says how many. If that's still too long, the other things can wait on the page behind it.
-  function fit(){ const e=$('task'),k=$('keys').getBoundingClientRect(),end=e.offsetLeft<k.right&&k.height?k.top-6:innerHeight-6,long=()=>e.offsetTop+e.offsetHeight>end; e.classList.remove('tight','tiny'); if(long()){ e.classList.add('tight'); if(long())e.classList.add('tiny'); } }
+  // On a small screen, late in the game, everybody wants something and the list gets longer than the window. Then it only says how many. If that's still too long it only says who. After that, the other things can wait on the page behind it.
+  function fit(){ const e=$('task'),k=$('keys').getBoundingClientRect(),end=Math.min(e.offsetLeft<k.right&&k.height?k.top-6:innerHeight-6,phone()?innerHeight*.61:1e4); e.classList.remove('tight','slim','tiny'); for(const c of ['tight','slim','tiny']){ if(e.offsetTop+e.offsetHeight<=end)break; e.classList.add(c); } under(); }
+  // On anything held upright the box is where the messages go, so it leaves some room and the messages go underneath it.
+  const phone=()=>innerWidth<900&&innerHeight>innerWidth;
+  const under=()=>{ const e=$('task'),t=$('toasts').style,b=e.offsetTop+e.offsetHeight+9,up=phone(),on=!shut&&e.offsetWidth>0,w=2*(e.offsetLeft-innerWidth/2)-16; t.top=up&&on&&b>innerHeight*.29?Math.min(b,innerHeight*.64)+'px':''; t.width=!up&&on&&w<560?Math.max(340,w)+'px':''; }; // in a narrow window they get narrower, too
   // t: what it should say. A gold dot turns up if the box is put away and somebody wants something new.
   function set(t){ if(t!==last){ last=t; $('tq').innerHTML=t; fit(); } const k=now(); if(!shut)seen=k; else if(k!==seen)$('task').classList.add('news'); }
   return {init,set,fold,shut:()=>shut}; })();
