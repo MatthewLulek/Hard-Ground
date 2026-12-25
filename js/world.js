@@ -120,7 +120,7 @@ function makeGround(){
   const o=mesh(g,m,true,true); o.castShadow=false; LANDM=o; return o; }
 
 // Trodden earth: no grass, dirt colour.
-function bare(x,z,r){ const D=landTex.image.data,hf=THREE.DataUtils.toHalfFloat; for(let j=0;j<N;j++)for(let i=0;i<N;i++){ const d=hyp(i*CELL-HALF-x,j*CELL-HALF-z); if(d<r+2){ const k=j*N+i,t=smooth(r-1,r+2,d); GRS[k]*=t; D[k*4+1]=hf(GRS[k]); if(t<.9) D[k*4+2]=hf(Math.max(.8*(1-t),0)); } } landTex.needsUpdate=true; }
+function bare(x,z,r,on){ const D=landTex.image.data,hf=THREE.DataUtils.toHalfFloat; for(let j=0;j<N;j++)for(let i=0;i<N;i++){ const d=hyp(i*CELL-HALF-x,j*CELL-HALF-z); if(d<r+2){ const k=j*N+i,t=smooth(r-1,r+2,d); GRS[k]*=t; D[k*4+1]=hf(GRS[k]); if(t<.9) D[k*4+2]=hf(Math.max(.8*(1-t),on?THREE.DataUtils.fromHalfFloat(D[k*4+2]):0)); /* on: on top of other bare ground */ } } landTex.needsUpdate=true; }
 
 // ---- fields of grass and flowers, always centred on the camera -----------
 // Each clump knows where it is and what colour the ground is there. That only has to be worked out when you've walked far enough for it to pick itself up and go stand on the other side.

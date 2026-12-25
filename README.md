@@ -8,7 +8,7 @@ You make your own miner first. Then you mine. What you dig up can go to the shop
 
 Everything has one price, and it stays that price. The farther you have to go for it, the more it's worth. There's a list at Wen's stall.
 
-Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
+Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, homework to do, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
 
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
@@ -75,6 +75,7 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `js/quest.js` | The box that says what to do next, and the page behind it |
 | `js/oswin.js` | Oswin, his trombone, and how he holds it |
 | `js/fishing.js`, `js/rooms.js`, `js/places.js` | Fishing, house interiors, the homestead and other places |
+| `js/little.js` | Small things to find: a sheet of homework, a sweater, a lamp, and a dog who likes fish |
 | `js/bog.js` | The murky pond in Pinescar, its frogs, and the ice along the river on Highshelf |
 | `music/` | The songs, as MP3s |
 | `js/songs.js` | Which song plays when, and keeping your pick on the beat during the Work song |
