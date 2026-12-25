@@ -12,6 +12,8 @@ Mining is how you get ahead. The rest is there because a person can't dig all da
 
 People leave notes on the notice board. One of them would like a letter. One of them lost a sheep. One of them has never seen snow up close. There are three at a time, and once those are done there won't be any more until you've opened up somewhere new. None of it is rocks. They pay you in things you can't buy, and there's a shelf in your house for that.
 
+You keep a field book. Your quests, your pack, your journal, your pictures, your fish and a map are all in it, in your own handwriting. Everybody else has their own paper. Wen writes receipts, Marta draws everything before she makes it, and the smelter gets whatever was wrapped around the bricks.
+
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
 Now and then the sky does something. There are thunderstorms, thick fogs, falling stars, northern lights, and nights when somebody left all of the stars on. Each of those comes about one day in twenty, and all of them but the fog have songs of their own. There's nothing you can do to hurry one up.
@@ -23,7 +25,7 @@ There is nothing to install or build.
 - **On your computer:** download the whole folder and open `index.html`. The songs are in `music/`, so keep that next to it.
 - **On the web, with GitHub Pages:** in the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. After a minute or two the game is at `https://YOUR-NAME.github.io/YOUR-REPOSITORY/`.
 
-It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it notices. It gives up a little sharpness first, and then some of the grass. You can also press Esc and set Picture to Medium, Low or Ultra low yourself.
+It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it notices. It gives up a little sharpness first, and then some of the grass. You can also press Esc and set Graphics to Medium, Low or Ultra Low yourself.
 
 ## Controls
 
@@ -39,12 +41,13 @@ It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it 
 | H | Go home: the village fire, or your own house once you have one. It takes ten minutes to work again |
 | Hold T | Wave, cheer, dance, bow, salute, sit, wink, or lean on something that isn't there |
 | C | Look through the camera, once you have one. E or click takes the picture, scroll zooms, the arrow keys aim, C puts it away |
-| I, J, L, M | Pack, journal and photo album, fishing log, map |
-| Q, or click the box under the map | Read the whole quest: what to do, where to go, and what they said. The little arrow folds the box away |
+| Q, I, J, L, M | Open the field book to Quests, Pack, Journal, Fish or Map. The other pages are on the bookmarks |
+| Arrow keys, in the book | Turn pages, and go up and down a list |
+| Click the slip under the map | Read the whole quest. Press Track on any quest to follow that one. The yellow tab folds the slip away |
 | P | Hide everything on screen |
 | Esc | Menu, settings and saved games |
 
-It works on a phone, too. The left thumb walks, the right thumb looks, and a tap jumps.
+It works on a phone, too. The left thumb walks, the right thumb looks, and a tap jumps. The field book shows one page at a time there. Swipe to turn it.
 
 ## Saving
 
@@ -72,10 +75,14 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `js/beasts.js` | Turnip the mule and the deer, and how they walk |
 | `js/nature.js` | Wind, fireflies, and the rare weather |
 | `js/birds.js` | The birds: what they look like, where they sit, and the pelican |
-| `js/camera.js`, `js/pell.js` | The camera and where its pictures are kept; Pell, her bird feeder and the photo album |
+| `js/camera.js`, `js/pell.js` | The camera and where its pictures are kept; Pell and her bird feeder |
 | `js/story.js` | Quests and most of what people say |
-| `js/quest.js` | The box that says what to do next, and the page behind it |
+| `js/quest.js` | The slip that says what to do next |
+| `js/book.js`, `js/pages.js` | The field book: how it opens and turns, and what's on every page |
+| `js/papers.js` | Everybody else's paper: Wen's receipts, Marta's blueprints, Odile's register, the notice board, the smelter, and the plan of your lot |
+| `js/atlas.js` | The map, drawn in ink and watercolor from the real shape of the land |
 | `js/jobs.js`, `js/favors.js` | The odd jobs on the notice board: how a favor works, and the twelve people who want one |
+| `js/cobb.js` | Cobb and the three things he wants: the traps, the trees, and the lattice fence |
 | `js/oswin.js` | Oswin, his trombone, and how he holds it |
 | `js/fishing.js`, `js/rooms.js`, `js/places.js` | Fishing, house interiors, the homestead and other places |
 | `js/little.js` | Small things to find: a sheet of homework, a sweater, a lamp, and a dog who likes fish |
@@ -92,7 +99,7 @@ A few lines look for `window.claude`. They let saves and pictures follow your ac
 ## Credits
 
 - [three.js](https://threejs.org) r160, MIT License. A copy is in `lib/`.
-- The font is Alegreya, SIL Open Font License. Copies are in `fonts/`.
+- The fonts are Alegreya, Kalam and Archivo Narrow, all under the SIL Open Font License. Copies are in `fonts/`.
 - Most of the instruments in the songs are from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios, recorded by Sam Gossner and Simon Dalzell and given away under CC0.
 - The songs for the northern lights, the storm and the stars also use the [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund and the [G-Town Church Sampling Project](https://github.com/sfzinstruments/GTownChurchSamplingProject) by Tobias Marberger. Both are under [Creative Commons Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/), which asks for this line, so please leave it in.
 - Everybody else who lent a note, and what they played, is in `music/credits.txt`.

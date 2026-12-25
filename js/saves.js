@@ -12,12 +12,13 @@ async function syncSlots(col){ for(let i=0;i<3;i++){ const doc=col.doc('slot'+(i
 const calm=()=>started&&!frozen&&!cine&&!trans&&!hire&&!restS&&!goldT;
 const placeName=p=>{ if(!p)return 'Callowmere'; const [x,z]=p; if(hyp(x-HOME.x,z-HOME.z)<HOME.r+4)return 'the lot'; if(hyp(x-VIL.x,z-VIL.z)<44)return 'Callowmere'; const n=zoneOf(x,z); return n>=0?AREAS[n].n:'on the road'; };
 const slotWhen=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-function slotsHTML(){ const b=(act,i,cls,label,id)=>`<button class="buy ${cls}" data-act="${act}:${i}" id="b-${id||act}-${i}">${label}</button>`;
-  return `<h4>Saved games</h4><p class="lead">It saves by itself as you go. These three are for when you want to be able to come back to something.</p>`+[0,1,2].map(i=>{ const s=slotGame(i),[a,k]=slotArm.split(':'),arm=+k===i?a:'';
-    const T={save:['Save over this one?','Save over it'],load:['Go back to this one? The game you are in now will be gone, unless you saved it here first.','Go back'],toss:['Throw this one out? It does not come back.','Throw it out']}[arm];
-    const text=T?T[0]:s?`Day ${s.day}, Mining ${s.skill}, ${fmt(coinOf(s))} coin. ${placeName(s.pos).replace(/^./,c=>c.toUpperCase())}.`:'Nobody is using this one.';
-    const btns=T?b(arm,i,arm==='toss'?'bad':arm==='load'?'bl':'',T[1])+b('slotno',i,'no lt','Never mind'):s?b('load',i,'bl','Load')+b('save',i,'','Save')+b('toss',i,'no lt','Throw out'):b('save',i,'','Save');
-    return `<div class="row slot"><div><h3>Save ${i+1}${s?`<small>${slotWhen(SLOTS[i].at)}</small>`:''}</h3><p>${text}</p></div><div class="sb">${btns}</div></div>`; }).join(''); }
+// Three cards in a pocket at the back.
+function slotsHTML(){ const b=(act,i,cls,label)=>`<button class="bt ${cls}" data-act="${act}:${i}" id="b-${act}-${i}">${label}</button>`;
+  return [0,1,2].map(i=>{ const s=slotGame(i),[a,k]=slotArm.split(':'),arm=+k===i?a:'';
+    const T={save:['Save over this game?','Save'],load:['Load this game? What you haven\u2019t saved is lost.','Load'],toss:['Delete this game?','Delete']}[arm];
+    const text=T?`<p class="ask1">${T[0]}</p>`:s?`<p>Day ${s.day}, Mining ${s.skill}, ${fmt(coinOf(s))} coin</p><small>${bigFirst(placeName(s.pos))}, ${slotWhen(SLOTS[i].at)}</small>`:'<p class="un">Empty</p>';
+    const btns=T?b(arm,i,'hot',T[1])+b('slotno',i,'','Cancel'):s?b('load',i,'','Load')+b('save',i,'','Save')+b('toss',i,'','Delete'):b('save',i,'','Save');
+    return `<div class="slot${arm?' arm':''}"><b class="no1">${i+1}</b><div>${text}</div><div class="sb">${btns}</div></div>`; }).join('')+'<p class="hw sm">The game also saves by itself.</p>'; }
 // Returns true when the menu should be drawn again.
 function slotAct(a,i){ const ask=slotArm!==`${a}:${i}`; if(a==='slotno'){ slotArm=''; SND.ui(); return true; } if(a!=='toss'&&!calm()){ UI.toast('Give it a second.','bad'); SND.no(); return false; }
   if(ask&&(a!=='save'||slotGame(i))){ slotArm=`${a}:${i}`; SND.ui(); return true; } slotArm='';
@@ -27,7 +28,7 @@ function slotAct(a,i){ const ask=slotArm!==`${a}:${i}`; if(a==='slotno'){ slotAr
   return true; }
 
 // Put one game down and pick another one up. Everything the old one built has to go first.
-function loadGame(d){ const set=S.set; SNAP.close(); endGlass(true); jtab='book'; pview=''; UI.close(); UI.settle(); endFish(); stopMine(); SM.on=false; SM.rk.length=0; if(seat)stand(); if(room)leaveRoom(true); walkTo=null; auto=false; UI.auto(false); keys.clear();
+function loadGame(d){ const set=S.set; SNAP.close(); endGlass(true); UI.close(); BOOK.forget(); UI.settle(); endFish(); stopMine(); SM.on=false; SM.rk.length=0; if(seat)stand(); if(room)leaveRoom(true); walkTo=null; auto=false; UI.auto(false); keys.clear();
   SONGS.stop(); buff.song=buff.steady=0; cds.fill(0); keg=null; kegM.visible=false; gainAcc={}; gainT=0; chatQ=null; lotTold=false; if(growing){ growing.g.scale.y=1; growing=null; }
   clearCrew(); shrinkTown(); adopt(JSON.parse(JSON.stringify(d))); S.set=set; if(!S.pos){ PL.x=-3.5; PL.z=79.5; PL.ry=2.4; } applyState();
   for(const s of SK.live) if(s.on&&!zoneOpen(S,s.p.g)){ s.p.s=null; s.on=false; s.m.visible=false; s.t=rnd(4); }
