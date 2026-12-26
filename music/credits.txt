@@ -17,9 +17,10 @@ Versilian Studios: Sam Gossner and Simon Dalzell
    https://github.com/peastman/sso
    Creative Commons Sampling Plus 1.0
    https://creativecommons.org/licenses/sampling+/1.0/
-   In aurora, aurora_village, storm, storm_light, stars and stars_box: the
-   solo violin, the choir, the celesta, and some of the strings, winds and
-   brass. The notes were cut up, tuned and mixed into the songs.
+   In aurora, aurora_village, storm, storm_light, stars, stars_box, fog and
+   fog_light: the solo violin, the solo viola, the alto flute, the choir, the
+   celesta, and some of the strings, winds and brass. The notes were cut up,
+   tuned and mixed into the songs.
 
 * G-Town Church Sampling Project, by Tobias Marberger
    https://github.com/sfzinstruments/GTownChurchSamplingProject
@@ -35,7 +36,7 @@ Karoryfer x bigcat cello, played by Kamila Borowiak
 
 Double bass, played by D. Smolken
    https://github.com/sfzinstruments/dsmolken.double-bass
-   CC0. The plucked bass in storm and storm_light.
+   CC0. The plucked bass in storm, storm_light, fog and fog_light.
 
 The man who can sing: Karoryfer Samples
    https://github.com/sfzinstruments/legato_vocal_tutorial
@@ -59,3 +60,4 @@ WHICH SONG IS WHICH
    storm            It isn't personal             storm_light is a lighter take
    stars            Somebody left them on
    stars_box        My grandfather knew their names
+   fog              We both apologized             fog_light is a lighter take
