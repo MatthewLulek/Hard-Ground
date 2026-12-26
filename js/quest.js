@@ -4,6 +4,7 @@
 const qCoin=q=>q.rw.coin?fmt(q.rw.coin)+' coin':'';
 const qProj={'The bridge':'bridge','The smelter':'smelter','The stable':'stable','Tobb\'s steps':'stair','The bakery':'bakery','School':'school','The last shift':'winch','The bell':'bell'};
 
+const qTouch=()=>document.body.classList.contains('touch'); // fingers or a keyboard. It got lost in a move once, and for two days nobody with a phone could jump
 const mainQ=t=>{ const q=nextQ(); return !!q&&S.qAcc&&q.t===t; };
 // ---- the little box ------------------------------------------------------
 const TRACK=(()=>{ const KEY='hardground.fold'; let shut=false,seen='',last=''; try{ shut=localStorage.getItem(KEY)==='1'; }catch(e){}

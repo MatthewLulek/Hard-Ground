@@ -669,6 +669,20 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 .bk .im.gone img{display:none}.bk .im.gone::after{content:"Not on this device";font:400 16px/1.2 var(--hw);color:#7b6a50;padding:8px;place-self:center;text-align:center}
 @media(max-width:380px){.mk-r,.mk-r.two{gap:6px}.mk-r{grid-template-columns:42px minmax(0,1fr)}.mk-r.two{grid-template-columns:42px auto auto minmax(0,1fr)}.mk-r>b{font-size:13.5px}.mk-r.two b+div+b{margin-left:3px}.mk-seg button{padding:6px 7px;font-size:14px;min-height:36px}#maker footer button{font-size:16px;padding:8px 6px}}
 @media(max-aspect-ratio:21/20) and (max-height:700px){#maker.box{max-height:63%}}
+/* up close, with your hands in it */
+.hvon #hud>*:not(#toasts){opacity:0!important;pointer-events:none!important}.hvon #hud *{pointer-events:none!important}.hvon #big{opacity:0!important}
+.hvon #toasts{top:auto!important;bottom:var(--b)!important;left:var(--l)!important;transform:none!important;justify-items:start;text-align:left;max-width:min(440px,60vw)}.hvon #toasts div{padding:8px 14px;border-radius:4px;background:#1d2a3a;color:#fff;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#hv{position:fixed;inset:0;z-index:6;pointer-events:none;color:var(--ik)}
+#hv .tg{position:absolute;left:50%;top:calc(var(--t) + 2px);transform:translateX(-50%) rotate(-.7deg);display:flex;align-items:baseline;gap:13px;padding:11px 20px 8px;background:var(--grid);border-radius:4px;box-shadow:0 1px 0 #c3c8b5,0 6px 18px rgba(10,16,12,.4);white-space:nowrap}
+#hv .tg::before{content:"";position:absolute;left:50%;top:-8px;width:54px;height:17px;margin-left:-27px;background:rgba(246,189,74,.84);transform:rotate(1.6deg)}
+#hv .tg b{font:700 23px/1 var(--pr);letter-spacing:.035em;text-transform:uppercase;color:var(--gn)}#hv .tg span{font:700 22px/1 var(--hw)}#hv .tg u{text-decoration:none}#hv .tg i{display:inline-block;font-style:normal;min-width:.6em;text-align:right}
+#hv .up i{animation:hvu .34s}#hv.all .tg span{color:var(--rd)}@keyframes hvu{35%{transform:translateY(-3px) scale(1.4);color:var(--rd)}}
+#hv p{position:absolute;left:50%;top:calc(var(--t) + 58px);transform:translateX(-50%);width:max-content;max-width:min(860px,calc(100vw - 28px));padding:8px 17px 6px;background:var(--pp);border-radius:4px;box-shadow:0 5px 16px rgba(10,16,12,.35);font:400 19px/1.3 var(--hw);text-align:center;text-wrap:balance;opacity:0;transition:opacity .22s}#hv p.h,#hv p.s{opacity:1}
+#hv button{position:absolute;right:var(--r);top:calc(var(--t) + 2px);min-width:72px;padding:14px 18px 13px;border-radius:5px;background:var(--pp);color:var(--rd);font:700 18px/1 var(--pr);letter-spacing:.045em;text-transform:uppercase;box-shadow:0 1px 0 #c3c8b5,0 6px 18px rgba(10,16,12,.4);pointer-events:auto}#hv button:hover{background:#fffdf6}#hv button:active{transform:translateY(1px)}
+#hv .ks{position:absolute;right:var(--r);bottom:var(--b);display:flex;gap:18px;padding:8px 13px 8px 9px;background:var(--pp);border-radius:4px;box-shadow:0 5px 16px rgba(10,16,12,.35);font:700 16px/1 var(--pr);letter-spacing:.035em;text-transform:uppercase;color:var(--gn)}#hv .ks span{display:flex;align-items:center;gap:8px}#hv .ks em{font-style:normal}#hv kbd{display:grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:4px;background:var(--ik);color:#fff;font:700 15px/1 var(--pr);letter-spacing:0}.touch #hv .ks{display:none}
+@media(max-width:520px){#hv .tg{left:var(--l);transform:rotate(-.7deg);padding:14px 16px 10px;gap:10px}#hv .tg b{font-size:20px}#hv .tg span{font-size:19px}#hv p{font-size:17px}}
+@media(max-height:480px){#hv .tg{left:var(--l);transform:rotate(-.7deg);padding:14px 16px 10px}#hv p{top:calc(var(--t) + 3px);font-size:17px;max-width:min(520px,calc(100vw - 420px))}}
+@media(prefers-reduced-motion:reduce){#hv .up i{animation:none}#hv p{transition:none}}
 </style>
 <div id="dim"></div>
 <section id="panel" role="dialog" aria-modal="false" hidden></section>
@@ -771,6 +785,7 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 <script src="js/fishing.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/places.js"></script>
+<script src="js/harvest.js"></script>
 <script src="js/bog.js"></script>
 <script src="js/nature.js"></script>
 <script src="js/birds.js"></script>

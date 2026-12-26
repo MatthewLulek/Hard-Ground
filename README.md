@@ -8,7 +8,7 @@ You make your own miner first. Then you mine. What you dig up can go to the shop
 
 Everything has one price, and it stays that price. The farther you have to go for it, the more it's worth. There's a list at Wen's stall.
 
-Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with chickens, houses to visit, homework to do, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
+Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with four hens who have names, houses to visit, homework to do, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
 
 People leave notes on the notice board. One of them would like a letter. One of them lost a sheep. One of them has never seen snow up close. There are three at a time, and once those are done there won't be any more until you've opened up somewhere new. None of it is rocks. They pay you in things you can't buy, and there's a shelf in your house for that.
 
@@ -45,9 +45,10 @@ It needs a browser with WebGL 2, which is any recent one. If it runs slowly, it 
 | Arrow keys, in the book | Turn pages, and go up and down a list |
 | Click the slip under the map | Read the whole quest. Press Track on any quest to follow that one. The yellow tab folds the slip away |
 | P | Hide everything on screen |
+| At your own place | You collect everything by hand. Drag the eggs to the basket (some hens have to be asked to get up), pull the vegetables until they let go, pick the apples off the branch, and smoke the bees before you scrape the comb. E does the next one for you, and Esc leaves with what you've got |
 | Esc | Menu, settings and saved games |
 
-It works on a phone, too. The left thumb walks, the right thumb looks, and a tap jumps. The field book shows one page at a time there. Swipe to turn it.
+It works on a phone, too. The left thumb walks, the right thumb looks, and a tap jumps. At the hen house, the garden, the apple trees and the hives, you do it all with one finger. The field book shows one page at a time there. Swipe to turn it.
 
 ## Saving
 
@@ -85,6 +86,7 @@ Saves and pictures are kept in your browser. They stay on that device, and clear
 | `js/cobb.js` | Cobb and the three things he wants: the traps, the trees, and the lattice fence |
 | `js/oswin.js` | Oswin, his trombone, and how he holds it |
 | `js/fishing.js`, `js/rooms.js`, `js/places.js` | Fishing, house interiors, the homestead and other places |
+| `js/harvest.js` | Eggs, vegetables, apples and honey, up close: the hens, the basket, the branch, the comb, and what your hands do |
 | `js/little.js` | Small things to find: a sheet of homework, a sweater, a lamp, and a dog who likes fish |
 | `js/bog.js` | The murky pond in Pinescar, its frogs, and the ice along the river on Highshelf |
 | `music/` | The songs, as MP3s |
