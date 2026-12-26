@@ -30,7 +30,7 @@ const need1=(n,a,b)=>`<div class="nd${a>=b?' ok':''}"><b>${n}</b>${hatch(a/b)}<s
 const needs1=L0=>`<div class="wd">${lb('Needs')}<div class="nds ${L0.length>4?'many':'wid'}">${L0.map(n=>need1(...n)).join('')}</div></div>`;
 const words=L0=>L0.map(t=>`<p>${t}</p>`).join('');
 const btn2=(label,act,c='',x='')=>`<button class="bt ${c}" data-act="${act}" id="b-${idOf(act)}" ${x}>${label}</button>`;
-const price=(act,c,l='')=>btn2(`${l}${COINPIC}${fmt(c)}`,act,'pr hot',`data-c="${c}"`);
+const price=(act,c,l='')=>btn2(`${l}${COINPIC}${fmt(c)}`,act,'pr hot'+(S.coin<c?' no':''),`data-c="${c}"`); // it has to know from the start. A button that finds out later turns red for a moment first
 // Something taped to the page. w and h are whatever the page says they are.
 const TAPES=['rgba(246,189,74,.8)','rgba(156,207,230,.85)','rgba(185,215,154,.88)','rgba(240,168,140,.85)'];
 const taped=(inner,cap='',r=3,c='',t=0)=>`<figure class="tpd ${c}" style="--r:${r}deg;--t:${TAPES[t%4]}">${inner}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;

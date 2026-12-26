@@ -84,7 +84,7 @@ function freshState(){
     up:Object.fromEntries(Object.keys(UPG).map(k=>[k,0])),
     energy:100, pledge:true,
     proj:{}, give:{}, keep:[], journal:[], quest:0, qAcc:false, qp:0,
-    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:3, qx:[], cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), oj:{}, oz:-1, trk:'', day:1, hour:7.5, met:{},
+    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:4, qx:[], sh:0, cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), oj:{}, oz:-1, trk:'', day:1, hour:7.5, met:{},
     st:{ swings:0, trues:0, veins:0, rests:0, best:0, played:0, songs:0, sky:{}, mined:{} },
     set:{ music:.6, sfx:.8, amb:.5, rays:.6, quality:'auto', shake:true, sens:1 }, at:0 };
 }

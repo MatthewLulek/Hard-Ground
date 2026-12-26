@@ -7,7 +7,7 @@ const qProj={'The bridge':'bridge','The smelter':'smelter','The stable':'stable'
 const mainQ=t=>{ const q=nextQ(); return !!q&&S.qAcc&&q.t===t; };
 // ---- the little box ------------------------------------------------------
 const TRACK=(()=>{ const KEY='hardground.fold'; let shut=false,seen='',last=''; try{ shut=localStorage.getItem(KEY)==='1'; }catch(e){}
-  const now=()=>[S.quest,S.qAcc,S.bq,S.fq,WANTS.pell(),WANTS.abner(),Object.keys(S.oj).filter(k=>S.oj[k].s>0).map(k=>k+S.oj[k].s)].join();
+  const now=()=>[S.quest,S.qAcc,S.bq,S.fq,WANTS.pell(),WANTS.abner(),shedAsk(),S.sh,Object.keys(S.oj).filter(k=>S.oj[k].s>0).map(k=>k+S.oj[k].s)].join();
   function show(){ const e=$('task'),b=$('tfold'); e.classList.toggle('shut',shut); b.setAttribute('aria-expanded',!shut); b.setAttribute('aria-label',b.title=shut?'Show quests':'Hide quests'); $('tq').tabIndex=shut?-1:0; under(); }
   function fold(v){ shut=v; seen=now(); $('task').classList.remove('news'); show(); try{ localStorage.setItem(KEY,shut?'1':'0'); }catch(e){} }
   function init(){ $('tfold').onclick=()=>{ fold(!shut); $('tfold').blur(); SND.ui(); }; $('tq').onclick=()=>{ $('tq').blur(); UI.hot('quest!'); }; seen=now(); show(); addEventListener('resize',fit); }

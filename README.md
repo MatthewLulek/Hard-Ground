@@ -16,7 +16,7 @@ You keep a field book. Your quests, your pack, your journal, your pictures, your
 
 There's music. The band on the title card is mostly rocks, and a man named Oswin is building a trombone.
 
-Now and then the sky does something. There are thunderstorms, thick fogs, falling stars, northern lights, and nights when somebody left all of the stars on. Each of those comes about one day in twenty, and all of them but the fog have songs of their own. There's nothing you can do to hurry one up.
+Now and then the sky does something. There are thunderstorms, thick fogs, falling stars, northern lights, and nights when somebody left all of the stars on. Each of those comes about one day in twenty, and they all have songs of their own. In the fog's song you can't see who's playing, and neither can they. There's nothing you can do to hurry one up.
 
 ## Play it
 

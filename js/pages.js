@@ -15,6 +15,7 @@ const QNOTE={ // where to go, and the one thing it helps to know
  'Doing nothing':['The dock, at the end of the south road'],
  'Three fish':()=>['Any water',`Face the water and ${thumbs()?'tap the button':'press E'}. When the bobber goes under, ${thumbs()?'tap':'press E'} again.`],
  'Iron':['Pinescar, across the bridge'],
+ 'A shed':['Your lot, southwest of the village','The plans are on the sign.'],
  'Help wanted':['The inn, in the village'],
  'Lost and found':['Any vein','They turn up by chance. Keep digging.'],
  'Lights at the bottom':['The bottom of the Hollow','Starheart is the purple kind.'] };
@@ -22,6 +23,7 @@ const qNote=t=>{ const n=QNOTE[t]; return typeof n==='function'?n():n||(qProj[t]
 const PWIN={ bridge:'Pinescar', smelter:'Smelting', stable:'Turnip the mule', stair:'Highshelf', bakery:'50% more energy', school:'Double mining XP', winch:'The Hollow', bell:'A bell' };
 const PSHORT={ bridge:'East Bridge', smelter:'Smelter', stable:'Stable', stair:'Old Stair', bakery:'Bakery', school:'Schoolhouse', winch:'Hollow Winch', bell:'Bell' };
 const both=L0=>L0.filter(Boolean).join(' + ');
+const shedNeeds=()=>[['Coin',S.coin,HOMEUP[0].c]], shedReady=()=>S.coin>=HOMEUP[0].c, A_BED='A place to sleep', shedN=()=>shedReady()?'Ready':outOf(S.coin,HOMEUP[0].c);
 const pNeeds=p=>[['Coin',S.coin,p.coin],...Object.keys(p.ore).map(k=>[oreById[k].name,S.give[k]||0,p.ore[k]])], pReady=p=>pNeeds(p).every(n=>n[1]>=n[2]);
 const pCount=p=>{ const o=Object.keys(p.ore),L0=pNeeds(p); return pReady(p)?'Ready':o.length===1?outOf(Math.min(S.give[o[0]]||0,p.ore[o[0]]),p.ore[o[0]]):Math.floor(L0.reduce((a,n)=>a+Math.min(1,n[1]/n[2]),0)/L0.length*100)+'%'; };
 // The odd jobs: where, and a tip. The rest of what they said is under Background.
@@ -44,8 +46,9 @@ const JWIN=(id,j)=>id==='cobb'?(j.s<5?fmt(COBB_PAY)+' coin':'Cheese'):'A gift';
 // Everything anybody wants from you right now. The first one is what you're supposed to be doing.
 function questsNow(){ const L0=[],q=nextQ();
   if(q&&!S.qAcc){ const n=NAMES[q.who]; L0.push({id:'main',g:'Main',k:'Main Quest',t:'Talk to '+n,n:'New',hot:1,who:q.who,from:`${n}, ${WHO_AT[q.who]}`,task:`See what ${n} wants`}); }
-  else if(q){ const [a,b]=q.goal(S),back=qBack(q),p=qProj[q.t]&&PROJ.find(p=>p.id===qProj[q.t]),need=p&&!has(S,p.id),[w,tip]=qNote(q.t);
-    L0.push({id:'main',g:'Main',k:'Main Quest',t:titled(q.t),n:need?pCount(p):outOf(Math.min(a,b),b),hot:need&&pReady(p),who:q.who,from:`${NAMES[q.who]}, ${WHO_AT[q.who]}`,task:back?q.back:q.task.replace(/:.*/,''),where:back?'':w,tip:back?'':tip,needs:need?pNeeds(p):b>1&&!back?[['Progress',a,b]]:null,win:both([qCoin(q),need&&PWIN[p.id]]),bg:q.say}); }
+  else if(q){ const [a,b]=q.goal(S),back=qBack(q),p=qProj[q.t]&&PROJ.find(p=>p.id===qProj[q.t]),need=p&&!has(S,p.id),shed=q.t==='A shed',[w,tip]=qNote(q.t);
+    L0.push({id:'main',g:'Main',k:'Main Quest',t:titled(q.t),n:need?pCount(p):shed?shedN():outOf(Math.min(a,b),b),hot:need?pReady(p):shed&&shedReady(),who:q.who,from:`${NAMES[q.who]}, ${WHO_AT[q.who]}`,task:back?q.back:q.task.replace(/:.*/,''),where:back?'':w,tip:back?'':tip,needs:need?pNeeds(p):shed?shedNeeds():b>1&&!back?[['Progress',a,b]]:null,win:both([qCoin(q),need&&PWIN[p.id],shed&&A_BED]),bg:q.say}); }
+  if(S.sh===1&&!S.home.shed){ const o=QUESTS[qAt('A shed')],[w,tip]=qNote(o.t); L0.push({id:'shed',g:'Side',k:'Side Quest',t:titled(o.t),n:shedN(),hot:shedReady(),who:'marta',from:`Marta, ${WHO_AT.marta}`,task:o.task,where:w,tip,needs:shedNeeds(),win:both([qCoin(o),A_BED]),bg:o.say}); }
   for(const [id,t,on] of [['pics','Three pictures',S.cam&&!S.bq],['fish','Three fish',S.fq===1]]) if(on&&!mainQ(t)){ const o=QUESTS[qAt(t)],[a,b]=o.goal(S),back=a>=b,[w,tip]=qNote(t); L0.push({id,g:'Side',k:'Side Quest',t:titled(t),n:outOf(a,b),who:o.who,from:`${NAMES[o.who]}, ${WHO_AT[o.who]}`,task:back?o.back:o.task,where:back?'':w,tip:back?'':tip,needs:back?null:[['Progress',a,b]],win:qCoin(o),bg:o.say}); }
   if(S.bq===1||S.bq===2){ const n=PELL_BIRDS.filter(k=>S.bd[k]).length; L0.push({id:'birds',g:'Side',k:'Side Quest',t:'Pell\u2019s Birds',n:outOf(n,6),who:'pell',from:`Pell, ${WHO_AT.pell}`,task:S.bq===2?'Show Pell your pictures':'Photograph six birds',list:S.bq===1?PELL_BIRDS.map(k=>[S.bd[k],birdOf(k),PELL_HINT[k]]):null,win:'2,500 coin + Long lens',bg:PELL_SAY.birds}); }
   if(S.fq===2){ const n=12-twelveLeft().length; L0.push({id:'twelve',g:'Side',k:'Side Quest',t:'Abner\u2019s Twelve',n:outOf(n,12),who:'abner',from:`Abner, ${WHO_AT.abner}`,task:n===12?'Tell Abner they\u2019re real':'Catch every common and rare fish in the lake',list:n<12?TWELVE().map(f=>[S.log[f.id],titled(f.n),ABN_SAY[f.id],f.tier]):null,win:'2,500 coin + Lucky bobber',bg:ABNER.twelve}); }
@@ -53,14 +56,15 @@ function questsNow(){ const L0=[],q=nextQ();
   const B0=onBoard(); if(B0.length&&S.quest>0)L0.push({id:'board',g:'Available',k:'Odd Jobs',t:'Notice Board',n:B0.length,paper:1,from:B0.map(id=>OJ[id].by).join(', ').replace(/, ([^,]*)$/,' and $1'),task:B0.length>1?'Take a note':'Take the last note',where:ON_BOARD});
   const G=['Main','Side','Odd Jobs','Available']; return L0.sort((a,b)=>G.indexOf(a.g)-G.indexOf(b.g)); }
 function questsDone(){ const L0=[]; for(const id of SETS.flat().filter(jdone)){ const J=OJ[id]; L0.push({id:'d-'+id,k:'Odd Job',t:jname1(J,S.oj[id]),n:J.by,who:id,from:`${J.by}, ${WHO_AT[id]||'in the village'}`,win:bigFirst(J.gift(S.oj[id]).a),bg:[J.note]}); } if(jdone('cobb'))L0.push({id:'d-cobb',k:'Side Quest',t:'Cobb\u2019s Fence',n:'Cobb',who:'cobb',from:'Cobb, in Pinescar',win:'Cheese',bg:COBB_SAY.fence});
+  if(S.sh>1){ const o=QUESTS[qAt('A shed')]; L0.push({id:'d-shed',k:'Side Quest',t:titled(o.t),n:'Marta',who:'marta',from:`Marta, ${WHO_AT.marta}`,task:o.task,win:both([qCoin(o),A_BED]),bg:o.say}); }
   if(S.fq>2)L0.push({id:'d-twelve',k:'Side Quest',t:'Abner\u2019s Twelve',n:'Abner',who:'abner',from:`Abner, ${WHO_AT.abner}`,win:'2,500 coin + Lucky bobber',bg:ABNER.twelve}); if(S.bq>2)L0.push({id:'d-birds',k:'Side Quest',t:'Pell\u2019s Birds',n:'Pell',who:'pell',from:`Pell, ${WHO_AT.pell}`,win:'2,500 coin + Long lens',bg:PELL_SAY.birds});
-  QUESTS.slice(0,S.quest).forEach((q,i)=>{ if(q.say.length&&!S.qx.includes(q.t))L0.unshift({id:'d-'+i,k:'Main Quest',t:titled(q.t),n:NAMES[q.who],who:q.who,from:`${NAMES[q.who]}, ${WHO_AT[q.who]}`,task:q.task,win:both([qCoin(q),PWIN[qProj[q.t]]]),bg:q.say}); }); return L0.map(o=>({...o,dn:1})); }
+  QUESTS.slice(0,S.quest).forEach((q,i)=>{ if(q.say.length&&!S.qx.includes(q.t))L0.unshift({id:'d-'+i,k:'Main Quest',t:titled(q.t),n:NAMES[q.who],who:q.who,from:`${NAMES[q.who]}, ${WHO_AT[q.who]}`,task:q.task,win:both([qCoin(q),q.t==='A shed'?A_BED:PWIN[qProj[q.t]]]),bg:q.say}); }); return L0.map(o=>({...o,dn:1})); }
 
 // ---- the one you're following ---------------------------------------------------
 // The gold ring on the map goes wherever this one is. If it's finished, it's the main one again.
-const trkOk=id=>id==='pics'?S.cam&&!S.bq&&!mainQ('Three pictures'):id==='fish'?S.fq===1&&!mainQ('Three fish'):id==='birds'?S.bq===1||S.bq===2:id==='twelve'?S.fq===2:id==='board'?onBoard().length>0&&S.quest>0:!!OJ[id]&&!!S.oj[id]&&S.oj[id].s>0&&!jdone(id);
+const trkOk=id=>id==='shed'?S.sh===1&&!S.home.shed:id==='pics'?S.cam&&!S.bq&&!mainQ('Three pictures'):id==='fish'?S.fq===1&&!mainQ('Three fish'):id==='birds'?S.bq===1||S.bq===2:id==='twelve'?S.fq===2:id==='board'?onBoard().length>0&&S.quest>0:!!OJ[id]&&!!S.oj[id]&&S.oj[id].s>0&&!jdone(id);
 const trkNow=()=>S.trk&&trkOk(S.trk)?S.trk:'main';
-function qSpots(id){ const L0=p=>Array.isArray(p)?p.filter(Boolean):p?[p]:[]; if(id==='main'){ const q=nextQ(); return !q?[]:!S.qAcc?L0(FOLK.find(f=>f.id===q.who)):L0(q.at&&q.at()); } if(id==='pics')return S.p3>2?[SPOTS.pell]:[]; if(id==='birds')return S.bq===2?[SPOTS.pell]:[]; if(id==='fish')return [SPOTS.abner]; if(id==='twelve')return twelveLeft().length?[{x:DOCK.x2,z:DOCK.z2}]:[SPOTS.abner]; if(id==='board')return [{x:SPOTS.board.x,z:SPOTS.board.z-1.3}]; const J=OJ[id],j=S.oj[id]; return J&&j&&!jdone(id)?L0(J.at&&J.at(j)):[]; }
+function qSpots(id){ const L0=p=>Array.isArray(p)?p.filter(Boolean):p?[p]:[]; if(id==='main'){ const q=nextQ(); return !q?[]:!S.qAcc?L0(FOLK.find(f=>f.id===q.who)):L0(q.at&&q.at()); } if(id==='shed')return [SPOTS.lot]; if(id==='pics')return S.p3>2?[SPOTS.pell]:[]; if(id==='birds')return S.bq===2?[SPOTS.pell]:[]; if(id==='fish')return [SPOTS.abner]; if(id==='twelve')return twelveLeft().length?[{x:DOCK.x2,z:DOCK.z2}]:[SPOTS.abner]; if(id==='board')return [{x:SPOTS.board.x,z:SPOTS.board.z-1.3}]; const J=OJ[id],j=S.oj[id]; return J&&j&&!jdone(id)?L0(J.at&&J.at(j)):[]; }
 
 BOOKP.quest=(s,one)=>{ const L0=questsNow(),D=questsDone(),done=s.ix==='done'&&D.length>0,T=trkNow(),all=[...L0,...D]; let o=all.find(o=>o.id===s.sel); if(!o||done&&!o.dn){ o=done?D[0]:L0.find(o=>o.id===T)||L0[0]||D[0]; if(!one&&o)s.sel=o.id; }
   const on=id=>!one&&o&&o.id===id, row=q=>line1({act:'sel:'+q.id,on:on(q.id),dn:q.dn,t:q.t,n:q.n,hot:q.hot,pin:!q.dn&&q.id===T&&L0.length>1,ico:q.paper?`<span class="nti"></span>`:undefined});

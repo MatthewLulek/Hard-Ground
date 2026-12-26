@@ -101,6 +101,8 @@ function makeFolk(){ // named
   addFolk(LOOK.ilse,3,78,{id:'ilse',kid:1,sp:3.1}); makeAbner(); for(const n of ARRIVE[0].slice(1)) addVillager(...pick(WPT),0,n); }
 // When everybody turns up. The first five have been here the whole time.
 const ARRIVE=[[null,'Gus','Minnie','Hob','Dory','Tillie'],['bridge','Burt','Fitch','Milo'],['smelter','Amos'],['stair','Lyle'],['bakery','Cora'],['bell','Greta']];
+// From the bottom of somebody's head to the top of their hat. Gil's goes on for a while.
+function headUp(P){ if(P.up)return P.up; P.root.updateWorldMatrix(true,true); const h=P.head,q=new THREE.Matrix4().copy(h.matrixWorld).invert(),m=new THREE.Matrix4(); let t=0; h.traverse(o=>{ const g=o.geometry; if(!g)return; if(!g.boundingBox)g.computeBoundingBox(); const b=g.boundingBox.clone().applyMatrix4(m.multiplyMatrices(q,o.matrixWorld)); if(!b.isEmpty())t=Math.max(t,b.max.y); }); return P.up=(t||.42)*(P.o.size||1); }
 function shrinkTown(){ for(const f of FOLK.filter(f=>f.per&&(!f.own||isOswin(f))&&!ARRIVE[0].includes(f.per.n))){ UI.hush(f); if(f.badge)f.badge.removeFromParent(); f.P.root.removeFromParent(); FOLK.splice(FOLK.indexOf(f),1); } } // back to the first five
 function growTown(S){ const here=n=>FOLK.some(f=>f.per&&f.per.n===n); if(!here('Oswin'))addVillager(...pick(WPT),0,'Oswin'); for(const [p,...L0] of ARRIVE) if(!p||has(S,p))for(const n of L0) if(!here(n))addVillager(...pick(WPT),0,n); if(has(S,'school'))while(FOLK.filter(f=>f.kid).length<5)addVillager(...pick(WPT),1); marks(); }
 function stepFolk(dt,pl,hour,S){ const late=hour>21.6||hour<5.4;
@@ -114,7 +116,7 @@ function stepFolk(dt,pl,hour,S){ const late=hour>21.6||hour<5.4;
     if(f.go){ const want=f.sp*(f.gather?1.7:1),sp=stroll(f,want,dt); if(sp<0){ if(f.gather)f.there=f.gather; const far=!f.way; f.go=f.goA=null; f.t=far?.4:f.kid?rnd(.4,2):rnd(2,8)*(f.slow||1)*.5+(f.slow?2:0); if(Math.random()<.4)f.talk=3; } else { const z=f.P.o.size||1; f.sv=damp(f.sv||.4,sp,5,dt); f.phase+=TAU*sp*dt/strideLen(want,z); st={mode:'walk',phase:f.phase,speed:f.sv/z}; } }
     if(f.id==='marta'){ const h=st.mode==='hammer'; f.tongs.visible=h; const o=f.hc||0; f.hc=(o+dt*.72)%1; st.c=f.hc; if(h&&o<.5&&f.hc>=.5&&near<45){ const q=SPOTS.anvil; for(let i=0;i<9;i++) pAdd.emit(q.x,q.y,q.z,{vx:rnd(-2,2),vy:rnd(.6,2.6),vz:rnd(-2,2),grav:8,life:rnd(.2,.5),size:.07,c:SPARK2}); if(near<20) SND.hit(9,false,.13*(1-near/20)); } }
     if(f.em>0){ f.em-=dt; f.emt+=dt; if(!f.go&&f.fixed!=='sit') st={mode:'emote',em:f.emk,t:Math.max(0,f.emt)}; if(f.em<=0)f.emk=null; } if(f.jp)st=f.jp==='wave'?{mode:'emote',em:'wave',t:f.jt||0}:{mode:'job',k:f.jp,t:f.jt||0,d:f.jd||1};
-    if(horn)st=horn; if(!R.visible||near>120)continue; R.position.set(f.x,groundY(f.x,f.z)+(f.fixed==='sit'?.06:0),f.z); R.rotation.y=f.ry; pose(f.P,st,dt); if(f.badge) f.badge.position.set(f.x,R.position.y+2.35*(f.P.o.size||1)+(f.fixed==='sit'?-.35:.05)+Math.sin(U.uTime.value*2.4)*.07,f.z); } }
+    if(horn)st=horn; if(!R.visible||near>120)continue; R.position.set(f.x,groundY(f.x,f.z)+(f.fixed==='sit'?.06:0),f.z); R.rotation.y=f.ry; pose(f.P,st,dt); if(f.badge&&f.badge.visible){ f.P.head.getWorldPosition(_a); f.badge.position.set(f.x,_a.y+headUp(f.P)+.4+Math.sin(U.uTime.value*2.4)*.07,f.z); } } }
 
 // ---- hired hands: each works a claim -------------------------------------
 const CLAIMS=[[-44,16],[2,-12],[-40,-12],[104,18],[150,8],[112,-30],[-22,-150],[24,-128]];

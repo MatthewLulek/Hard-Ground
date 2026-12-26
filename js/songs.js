@@ -1,5 +1,5 @@
 'use strict';
-// The music. Four songs, a lighter take of three of them, and Oswin. Five more for when the sky does something.
+// The music. Four songs, a lighter take of three of them, and Oswin. Six more for when the sky does something.
 // All of it is recorded, and all of it is in music/. Who played what is in music/credits.txt.
 // This decides which one you hear, and when to leave you alone with the birds.
 // If the recordings aren't there, audio.js still knows the old songs by heart and plays those.
@@ -8,10 +8,10 @@ const SONGS=(()=>{
   const LOCAL=location.protocol==='file:', now=()=>performance.now()/1000, between=(a,b)=>a+Math.random()*(b-a);
   // What plays where. They take turns: the whole band, a rest, then the same song without the tune, a rest, the band again.
   const BOOK={ title:['title'], encore:['title'], day:['day','day_light'], night:['night','night_light'], hollow:['hollow','hollow_light'],
-    aurora:['aurora','aurora_village'], stars:['stars','stars_box'], storm:['storm','storm_light'] };
-  const REST={ title:[5,6], encore:[60,90], day:[45,90], night:[45,90], hollow:[30,60], aurora:[45,90], stars:[45,90], storm:[10,20] };
+    aurora:['aurora','aurora_village'], stars:['stars','stars_box'], storm:['storm','storm_light'], fog:['fog','fog_light'] };
+  const REST={ title:[5,6], encore:[60,90], day:[45,90], night:[45,90], hollow:[30,60], aurora:[45,90], stars:[45,90], storm:[10,20], fog:[45,90] };
   // The northern lights have two songs, and so do the stars. Those keep taking turns from one night to the next, so somebody has to remember whose turn it is (sung).
-  const sky=p=>p==='day'||p==='night'||rare(p), rare=p=>p==='storm'||pair(p), pair=p=>p==='aurora'||p==='stars'; let sung={};
+  const sky=p=>p==='day'||p==='night'||rare(p), rare=p=>p==='storm'||p==='fog'||pair(p), pair=p=>p==='aurora'||p==='stars'; let sung={};
   // How loud, with the slider all the way up. The title has the room to itself, so it gets to be louder.
   // The storm song has to be heard over a storm.
   const LOUD={ title:.73, song:.35, light:.255, band:.73, storm:1.32 }, loud=n=>(n==='title'?LOUD.title:n.startsWith('work')?LOUD.band:n.endsWith('light')?LOUD.light:LOUD.song)*(n.startsWith('storm')?LOUD.storm:1);
@@ -33,12 +33,12 @@ const SONGS=(()=>{
 
   // ---- which song, and when
   // A song about the sky wants some sky left, or it won't start. These are the seconds it asks for.
-  const NEED={ day:60, night:60, aurora:150, stars:110 };
+  const NEED={ day:60, night:60, aurora:150, stars:110, fog:120, fog_light:72 };
   // The storm song has a storm in it, and that one ends CLEAR seconds after it starts. So the last time through waits for its moment, and it clears up for both of them.
   // Before that there's room for the whole song, and then for the quiet one, if the storm is long enough. LONG is how long they take, and some air.
   const CLEAR=136.4, LONG={ storm:236, storm_light:166 };
   function choose(L0){ if(place==='storm'){ const o=stormLeft()+2; if(o<=CLEAR)return o>CLEAR-15?'storm':''; const n=L0[turn%2]; return o>CLEAR+LONG[n]?n:o>CLEAR+LONG.storm_light?'storm_light':''; }
-    if(sky(place)&&skyLeft(place,NEED[place])<NEED[place])return ''; return L0[(pair(place)?sung[place]|0:turn)%L0.length]; }
+    const n=L0[(pair(place)?sung[place]|0:turn)%L0.length],need=NEED[n]||NEED[place]; return sky(place)&&skyLeft(place,need)<need?'':n; }
   function start(){ const L0=BOOK[place]; if(!L0)return; const h=held[place]; held[place]=null;
     if(h&&now()-h.at<150&&!T[h.n].bad&&!T[h.n].a.ended){ cur=T[h.n]; cur.rise=1/3; turn=h.turn; play(cur); return; } // you weren't gone long
     const n=choose(L0); if(!n){ quiet=.25; return; }

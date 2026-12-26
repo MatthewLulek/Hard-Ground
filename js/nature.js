@@ -53,8 +53,8 @@ function stepRare(dt){ stepPace(dt); const q=rareLevels(); for(const k in q) L[k
 const rareRain=q=>q.storm>0?1:q.fog||q.clear||q.met||q.aur?0:-1;
 
 // ---- what the sky wants to hear -------------------------------------------
-// Falling stars get the same songs as the ones that stay up. Fog doesn't get a song. You couldn't see who was playing it.
-const songFor=(k,dark)=>{ const p={storm:'storm',aur:'aurora',met:'stars',clear:'stars'}[k]; return p&&!SONGS.lost(p)?p:dark?'night':'day'; }, skySong=()=>songFor(rareNow(),L.night>.5);
+// Falling stars get the same songs as the ones that stay up. In the fog's song you can't see who's playing, and neither can they.
+const songFor=(k,dark)=>{ const p={storm:'storm',aur:'aurora',met:'stars',clear:'stars',fog:'fog'}[k]; return p&&!SONGS.lost(p)?p:dark?'night':'day'; }, skySong=()=>songFor(rareNow(),L.night>.5);
 // How many real seconds an hour takes, how long the sky will go on wanting song p (up to max), and how long until a storm has rained itself out.
 // On a tired computer the clock in here falls behind the one on your wall. The music goes by the one on your wall. (pace)
 // A hiccup doesn't count. Everybody has those.
