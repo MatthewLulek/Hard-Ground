@@ -34,7 +34,7 @@ const PACKS=[20,30,40,60,80,100,130,160,200,250,300,400,500];
 const UPG = {
   edge: { who:'marta', name:'Whetstone',      cost:[15,20,30,40,55,75,100,140,200,280,400,550,800,1200,1800,2600,3800,5500,8000,12000,18000,26000,38000,55000,80000], fx:'Marta makes it pointier. Each time, you hit harder by a tenth of whatever the pick could do when it was new.' },
   melt: { who:'marta', name:'Bigger crucible',cost:[250,600,1200,2500,4500,8000,14000,24000,40000], fx:'It is a pot for melted rock. One more bar comes out of every heat, and always three times as many if you hit the gold.' },
-  pack: { who:'wen',   name:'Bigger pack',    cost:[25,50,100,180,300,500,900,1500,2500,4000,6500,10000], fx:'Holds more ore. Nobody has asked your back about it.' },
+  pack: { who:'wen',   name:'Bigger pack',    cost:[25,50,100,180,300,500,900,1500,2500,4000,6500,10000], fx:'Holds more. Nobody has asked your back about it.' },
   boots:{ who:'wen',   name:'Hobnail boots',  cost:[50,150,400,1000,2200,4500,8000,14000], fx:'You walk 8% faster. People can hear you coming.' },
   pail: { who:'wen',   name:'Lunch pail',     cost:[40,90,200,450,900,1800,3200,5500,9000,14000], fx:'A sandwich and an apple. You have 20 more energy to spend before you need to sit down.' },
   sack: { who:'wen',   name:'Seam wedges',    cost:[100,250,500,1000,2000,3500,6000,10000,16000,24000], fx:'You hammer them into the cracks. Every vein gives one more ore, and rich ones give three.' },
@@ -84,7 +84,7 @@ function freshState(){
     up:Object.fromEntries(Object.keys(UPG).map(k=>[k,0])),
     energy:100, pledge:true,
     proj:{}, give:{}, keep:[], journal:[], quest:0, qAcc:false, qp:0,
-    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:4, qx:[], sh:0, cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), oj:{}, oz:-1, trk:'', hv:{}, day:1, hour:7.5, met:{},
+    gen:0, home:{}, goods:{}, ht:{}, rod:0, fish:{}, log:{}, fp:0, abn:0, abx:0, skulls:0, sc:[], gk:[], qv:4, qx:[], sh:0, ev:0, cam:0, ph:[], bd:{}, bq:0, p3:0, fq:0, sw:0, lb:0, yt:0, pk:0, hb:0, hc:0, gs:3, gi:0, sn:0, ec:2, ws:newWeather(), oj:{}, oz:-1, trk:'', hv:{}, day:1, hour:7.5, met:{},
     st:{ swings:0, trues:0, veins:0, rests:0, best:0, played:0, songs:0, sky:{}, mined:{} },
     set:{ music:.6, sfx:.8, amb:.5, rays:.6, quality:'auto', shake:true, sens:1 }, at:0 };
 }

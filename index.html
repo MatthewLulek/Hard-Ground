@@ -230,7 +230,12 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 #panel .dense .cl .pi{height:2.7em}
 #panel .dense .cl .pi svg{width:2.6em;height:2.6em}
 #panel .dense .cl b{font-size:1.3em}
-#panel .dense .nm{font-size:1em;white-space:nowrap}
+#panel .dense .nm{font-size:.98em;line-height:1.1;min-height:2.2em}
+#panel .pkg{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:.9em .5em;align-items:start}
+#panel .pkg .gp{grid-column:span var(--n);margin:0}
+#panel .pkg .cls{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}
+#panel .pkg .cl{justify-content:flex-start}
+#panel .dense .pkg{gap:.6em .3em}
 #panel .fsh .cl{min-height:6.9em;justify-content:center}
 #panel .fsh .cl .pi svg{width:min(6em,100%)}
 #panel .fsh .rg.rd{left:-.4em;width:calc(100% + .8em)}
@@ -265,6 +270,9 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 #panel .cks li,#panel .cks li button{display:flex;align-items:center;gap:.65em;min-height:2.1em;width:100%;text-align:left;font:inherit}
 #panel .cks b{flex:none;font:700 1.36em/1.25 var(--hw);white-space:nowrap}
 #panel .cks small{flex:1;min-width:0;margin:0;font:400 1.12em/1.2 var(--hw);color:var(--soft)}
+#panel .cks.wr li{align-items:flex-start;min-height:0;padding:.27em 0}
+#panel .cks.wr .tk{margin-top:.12em}
+#panel .cks.wr small{padding-top:.22em}
 #panel .cks .dn b{text-decoration:line-through;color:var(--soft)}
 #panel .cks .rare{color:#1f5f8f}
 #panel .cks button:hover b{background:linear-gradient(transparent 58%,var(--mark) 0)}
@@ -683,6 +691,8 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 @media(max-width:520px){#hv .tg{left:var(--l);transform:rotate(-.7deg);padding:14px 16px 10px;gap:10px}#hv .tg b{font-size:20px}#hv .tg span{font-size:19px}#hv p{font-size:17px}}
 @media(max-height:480px){#hv .tg{left:var(--l);transform:rotate(-.7deg);padding:14px 16px 10px}#hv p{top:calc(var(--t) + 3px);font-size:17px;max-width:min(520px,calc(100vw - 420px))}}
 @media(prefers-reduced-motion:reduce){#hv .up i{animation:none}#hv p{transition:none}}
+/* there's no more room in the pack */
+#purse #pk.full,#purse #pk.full small{color:#ffb27a}
 </style>
 <div id="dim"></div>
 <section id="panel" role="dialog" aria-modal="false" hidden></section>

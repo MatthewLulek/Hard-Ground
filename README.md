@@ -8,7 +8,7 @@ You make your own miner first. Then you mine. What you dig up can go to the shop
 
 Everything has one price, and it stays that price. The farther you have to go for it, the more it's worth. There's a list at Wen's stall.
 
-Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with four hens who have names, houses to visit, homework to do, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years.
+Mining is how you get ahead. The rest is there because a person can't dig all day: fishing in six different waters (one of them is murky, and one of them glows), a homestead with four hens who have names, houses to visit, homework to do, benches to sit on, and a kid named Zoe who collects skulls, and has more cats than she lets on. An old lady named Pell will give you a camera, if you go and say hello. There are birds she'd like to see again. A man named Abner will teach you how to do nothing. He's been at it for fifty-one years, and there are thirty-nine kinds of fish in the valley, and he'd like to hear that somebody caught all of them.
 
 People leave notes on the notice board. One of them would like a letter. One of them lost a sheep. One of them has never seen snow up close. There are three at a time, and once those are done there won't be any more until you've opened up somewhere new. None of it is rocks. They pay you in things you can't buy, and there's a shelf in your house for that.
 

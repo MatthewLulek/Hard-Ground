@@ -86,6 +86,7 @@ const REMARKS=[
  [()=>S.home.coop&&!S.home.house,"I hear you've got chickens now. Cora's been asking how many."],[()=>S.home.house,"I walked by your place. It's got a porch. What do you do on it?"],[()=>S.home.up,"I can see your house from my house. I moved a chair."],[()=>has(S,'bridge'),"There's a man out in Pinescar who says he's seen a monster in glasses. We've all decided not to tell him."],[()=>1,"You can come in, you know. Nobody locks anything. There's nothing in there but us."],
  [()=>S.st.songs>0,"Oswin built a trombone. Nobody stopped him. I think about that."],[()=>S.st.songs>2,"The sheep like Oswin's trombone. They go and stand on the other side of the hill and like it from there."],
  [()=>S.pick>4,"That's a nice pick. I had a nice rake once."],[()=>S.up.crew>2,"I hear you're a boss now. How is it? Do they give you a different chair?"],[()=>1,"Nice day. I had nothing to do with it."],[()=>1,"I came over here for something. Give me a minute."],[()=>1,"I'd ask how the rocks are, but I'd have to listen."],[()=>1,"Did a girl run by here with a skull over her head? No, she's fine. She does that."],[()=>1,"A squirrel stared at me this morning. I looked away first."],[()=>1,"Don't mind me. I'm just using up the afternoon."],
+ [()=>S.fq>4,"What's that smell? Is that fishing?"],[()=>S.fq>5,"Is that gold? That's a very nice stick. What does it do?"],[()=>S.fq>5,"They tell me you've caught every fish there is. I hope you put them back where you found them."],
 ];
 // Overheard: two people who have run into each other.
 const CHATS=[
